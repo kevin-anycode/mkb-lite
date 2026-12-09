@@ -1725,15 +1725,15 @@ h1 + .info-hint, h2 + .info-hint { margin-left: 6px; vertical-align: baseline; }
 
 /* 今日总览 */
 .today-header-actions { display: flex; align-items: center; gap: 8px; }
-.today-hero { position: relative; display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(280px, 1fr); gap: 22px; overflow: hidden; border: 1px solid rgba(10, 132, 255, .18); border-radius: var(--radius-modal); padding: 26px 28px; background: linear-gradient(125deg, #eef6ff 0%, #f7f9ff 45%, #f0f7ff 100%); box-shadow: var(--shadow-md); }
-.today-hero::after { position: absolute; top: -90px; right: 28%; width: 220px; height: 220px; border-radius: 50%; background: radial-gradient(circle, rgba(10, 132, 255, .13), transparent 68%); content: ""; pointer-events: none; }
+.today-hero { position: relative; display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(280px, 1fr); gap: 22px; overflow: hidden; border: 1px solid color-mix(in srgb, var(--color-accent) 18%, var(--color-border)); border-radius: var(--radius-modal); padding: 26px 28px; background: linear-gradient(125deg, color-mix(in srgb, var(--color-accent) 9%, var(--color-card)) 0%, var(--color-card) 45%, color-mix(in srgb, var(--color-accent) 6%, var(--color-card)) 100%); box-shadow: var(--shadow-md); }
+.today-hero::after { position: absolute; top: -90px; right: 28%; width: 220px; height: 220px; border-radius: 50%; background: radial-gradient(circle, color-mix(in srgb, var(--color-accent) 16%, transparent), transparent 68%); content: ""; pointer-events: none; }
 .today-hero-copy { position: relative; z-index: 1; display: grid; align-content: center; gap: 8px; }
-.today-greeting { margin: 0; color: #0a6cff; font-size: .82rem; font-weight: 600; }
+.today-greeting { margin: 0; color: var(--color-accent); font-size: .82rem; font-weight: 600; }
 .today-hero h2 { margin: 0; font-size: clamp(22px, 2.3vw, 31px); letter-spacing: -.02em; }
 .today-hero-copy > p { max-width: 620px; margin: 0; color: var(--color-muted-foreground); line-height: 1.65; }
 .today-hero-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
 .today-hero-metrics { position: relative; z-index: 1; display: grid; grid-template-columns: 1fr 1fr; gap: 8px; align-content: center; }
-.today-hero-metrics > div { display: grid; gap: 2px; border: 1px solid rgba(255, 255, 255, .8); border-radius: 14px; padding: 14px 16px; background: rgba(255, 255, 255, .64); backdrop-filter: blur(10px); }
+.today-hero-metrics > div { display: grid; gap: 2px; border: 1px solid var(--color-border); border-radius: 14px; padding: 14px 16px; background: color-mix(in srgb, var(--color-card) 72%, transparent); backdrop-filter: blur(10px); }
 .today-hero-metrics strong { font-size: 25px; font-variant-numeric: tabular-nums; }
 .today-hero-metrics span { color: var(--color-muted-foreground); font-size: .78rem; }
 .today-grid { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(300px, 1fr); gap: 18px; align-items: start; }
@@ -1747,10 +1747,9 @@ h1 + .info-hint, h2 + .info-hint { margin-left: 6px; vertical-align: baseline; }
 .today-task-list, .mini-task-list, .today-ai-list, .today-file-list { display: grid; margin: 0; padding: 0; list-style: none; }
 .today-task-list li { display: flex; align-items: center; gap: 10px; border-top: 1px solid var(--color-border); padding: 11px 20px; }
 .today-task-source { display: inline-flex; flex: none; align-items: center; gap: 4px; border-radius: 999px; padding: 3px 7px; font-size: .7rem; }
-.today-task-source.mail { background: #e8f8f5; color: #087f72; }
-.today-task-source.meeting { background: #fff3e0; color: #b25e00; }
 .today-task-source.worklog { background: #f3e8ff; color: #7e22ce; }
 .today-task-source.custom { background: #ffedd5; color: #c2410c; }
+.today-task-time { flex: none; color: var(--color-muted-foreground); font-size: .78rem; font-variant-numeric: tabular-nums; }
 .reminder-today-list button { align-items: baseline; }
 .reminder-today-list strong { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .reminder-today-list small { flex: none; }

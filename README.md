@@ -169,6 +169,20 @@ npm run dev
 也可以在「设置 → 本机 AI」里安装本地模型。前端只用浏览器也能跑：
 文件导入会自动换成浏览器文件选择器，文件夹监控仍由本机服务完成。
 
+### 打包成单个 exe（本仓库源码）
+
+```powershell
+# 构建前端 + PyInstaller 单文件，输出 dist\lite\mkb-lite.exe（约 135 MB，不含模型）
+powershell -ExecutionPolicy Bypass -File scripts\build_lite_exe.ps1
+
+# 运行
+dist\lite\mkb-lite.exe serve --data-root "$env:APPDATA\com.mkb.desktop" --host 127.0.0.1 --port 7490
+```
+
+模型不随 exe 打包，可在应用内「设置 → 本机 AI」安装，或用 `MKB_MODEL_BUNDLE`
+指向已准备好的模型目录。音频转写需要额外安装 `faster-whisper`（默认不装，
+未安装时该操作会给出明确错误）。
+
 ## 数据私有：默认不出本机
 
 - 服务仅监听 `127.0.0.1`，由应用内部 token 授权访问，不暴露到局域网（聊天功能单独开关）；
