@@ -57,7 +57,7 @@ try {
 
   if (-not $DryRun) {
     Write-Step "checking for accidental secrets and large files"
-    $tracked = & git ls-files
+    $tracked = & git -c core.quotepath=false ls-files
     $suspicious = $tracked | Where-Object {
       $_ -match "(?i)(\.env$|license\.key$|\.pem$|\.pfx$|id_rsa|credentials\.json$)"
     }
