@@ -34,6 +34,14 @@ powershell -ExecutionPolicy Bypass -File scripts\publish.ps1 `
 脚本会拦截：非 `main` 分支、未提交改动、缺 `LICENSE/README/NOTICE`、
 疑似密钥文件；超过 5MB 的跟踪文件只告警不阻断。默认不会 force push。
 
+## 2.1 GitHub 直连不通时
+
+国内网络直连 GitHub 常见 `port 443 timed out` / `OpenSSL SSL_read` 失败。三条路：
+
+1. 打开本机代理后重试：`git -c http.proxy=http://127.0.0.1:7897 push github main`（端口按你的代理改）；
+2. 用 GitHub 网页的 **Import a repository**，源填 Gitee 地址，由 GitHub 服务端拉取；
+3. 只维护 Gitee，定期用 `git push` 同步到 GitHub（需要能连上的网络环境）。
+
 ## 3. 发布版本
 
 ```powershell
