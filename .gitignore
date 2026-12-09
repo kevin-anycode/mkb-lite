@@ -1,0 +1,32 @@
+.superpowers/
+.coverage
+.firecrawl/
+.mypy_cache/
+.pytest_cache/
+.ruff_cache/
+.venv/
+__pycache__/
+*.py[cod]
+*.db
+*.db-wal
+*.db-shm
+apps/store/data/
+*.npy
+artifacts/
+apps/desktop/src-tauri/binaries/*.exe
+apps/desktop/src-tauri/binaries/*.bak
+build/
+dist/
+.artifacts/
+
+# C# 原生壳（WinUI 3）构建产物
+apps/desktop-win/**/bin/
+apps/desktop-win/**/obj/
+apps/desktop-win/**/AppPackages/
+
+# 本地一次性脚本 / 截图，不进仓库
+_fix_bat.py
+_rebuild_installer.py
+verify-scan.png
+
+.zcode/

@@ -1,0 +1,35 @@
+MKB Lite
+Copyright 2026 MKB contributors
+
+This product includes software developed by third parties. The list below is
+informational; the authoritative license of each component is the one shipped
+with that component.
+
+Runtime dependencies (Python)
+  FastAPI (MIT)                       pydantic (MIT)
+  uvicorn (BSD-3-Clause)              httpx (BSD-3-Clause)
+  numpy (BSD-3-Clause)                psutil (BSD-3-Clause)
+  platformdirs (MIT)                  typer (MIT)
+  fastembed (Apache-2.0)              onnxruntime (MIT)
+  pypdf (BSD-3-Clause)                python-docx (MIT)
+  python-pptx (MIT)                   openpyxl (MIT)
+  cryptography (Apache-2.0 OR BSD-3-Clause)
+  keyring (MIT)                       reportlab (BSD-3-Clause)
+  segno (BSD-3-Clause)                pypinyin (MIT)
+  watchdog (Apache-2.0)               watchfiles (MIT)
+  python-multipart (Apache-2.0)       rapidocr-onnxruntime (Apache-2.0)
+
+Frontend dependencies (JavaScript/TypeScript)
+  React / React DOM (MIT)             @tanstack/react-query (MIT)
+  react-router-dom (MIT)              zustand (MIT)
+  lucide-react (ISC)                  xlsx / SheetJS (Apache-2.0)
+  docx-preview (Apache-2.0)           @tauri-apps/api (MIT OR Apache-2.0)
+
+Models (downloaded separately, not part of this repository)
+  Qwen3-4B-Instruct-2507              Apache-2.0
+  BAAI/bge-small-zh-v1.5              MIT
+  llama.cpp (inference runtime)       MIT
+
+Brand assets
+  The "MKB" name, logo and mascot artwork are not licensed under the
+  Apache-2.0 license and remain the property of their respective authors.

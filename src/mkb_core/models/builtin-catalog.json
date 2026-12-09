@@ -1,0 +1,183 @@
+{
+  "catalog_version": 1,
+  "components": [
+    {
+      "id": "local-runtime",
+      "version": "llama-b10964-win-cpu-x64",
+      "label": "本地运行组件",
+      "license": "MIT",
+      "platform": "windows",
+      "files": [
+        {
+          "path": "llama-b10964-bin-win-cpu-x64.zip",
+          "size_bytes": 18427629,
+          "sha256": "917f39c076402c421224824607397af20f53625a60defc20e8dd22446bf4c5d7",
+          "archive": "zip",
+          "redirect_hosts": [
+            "release-assets.githubusercontent.com",
+            "gh-proxy.com",
+            "ghproxy.net"
+          ],
+          "mirrors": [
+            "https://gh-proxy.com/https://github.com/ggml-org/llama.cpp/releases/download/b10964/llama-b10964-bin-win-cpu-x64.zip",
+            "https://ghproxy.net/https://github.com/ggml-org/llama.cpp/releases/download/b10964/llama-b10964-bin-win-cpu-x64.zip",
+            "https://github.com/ggml-org/llama.cpp/releases/download/b10964/llama-b10964-bin-win-cpu-x64.zip"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "local-runtime",
+      "version": "llama-b10964-macos-arm64",
+      "label": "本地运行组件",
+      "license": "MIT",
+      "platform": "macos",
+      "files": [
+        {
+          "path": "llama-b10964-bin-macos-arm64.tar.gz",
+          "size_bytes": 11149739,
+          "sha256": "033c845c1df9bf945ff37bb193238b40910b2244be3e1e637b2ceb5878f1a6f5",
+          "archive": "tar.gz",
+          "redirect_hosts": [
+            "release-assets.githubusercontent.com",
+            "gh-proxy.com",
+            "ghproxy.net"
+          ],
+          "mirrors": [
+            "https://gh-proxy.com/https://github.com/ggml-org/llama.cpp/releases/download/b10964/llama-b10964-bin-macos-arm64.tar.gz",
+            "https://ghproxy.net/https://github.com/ggml-org/llama.cpp/releases/download/b10964/llama-b10964-bin-macos-arm64.tar.gz",
+            "https://github.com/ggml-org/llama.cpp/releases/download/b10964/llama-b10964-bin-macos-arm64.tar.gz"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "local-embedding",
+      "version": "bge-small-zh-v1.5-fastembed",
+      "label": "本地搜索能力",
+      "display_name": "BGE-small-zh-v1.5",
+      "license": "MIT",
+      "files": [
+        {
+          "path": "models--Qdrant--bge-small-zh-v1.5/snapshots/46fbe35fd4374a00fee7de77dfddaeb6dd6a2c59/config.json",
+          "size_bytes": 739,
+          "sha256": "9088751d39abbf86ec3d19ffca92ad62ad19075f7e59712e6c71217fa125d1d3",
+          "archive": "none",
+          "mirrors": [
+            "https://www.modelscope.cn/models/Qdrant/bge-small-zh-v1.5/resolve/master/config.json",
+            "https://hf-mirror.com/Qdrant/bge-small-zh-v1.5/resolve/main/config.json",
+            "https://huggingface.co/Qdrant/bge-small-zh-v1.5/resolve/main/config.json"
+          ]
+        },
+        {
+          "path": "models--Qdrant--bge-small-zh-v1.5/snapshots/46fbe35fd4374a00fee7de77dfddaeb6dd6a2c59/tokenizer_config.json",
+          "size_bytes": 367,
+          "sha256": "e6f3b96db926a37d4039995fbf5ad17de158dfb8f6343d607e4dbaad18d75f5a",
+          "archive": "none",
+          "mirrors": [
+            "https://www.modelscope.cn/models/Qdrant/bge-small-zh-v1.5/resolve/master/tokenizer_config.json",
+            "https://hf-mirror.com/Qdrant/bge-small-zh-v1.5/resolve/main/tokenizer_config.json",
+            "https://huggingface.co/Qdrant/bge-small-zh-v1.5/resolve/main/tokenizer_config.json"
+          ]
+        },
+        {
+          "path": "models--Qdrant--bge-small-zh-v1.5/snapshots/46fbe35fd4374a00fee7de77dfddaeb6dd6a2c59/special_tokens_map.json",
+          "size_bytes": 125,
+          "sha256": "b6d346be366a7d1d48332dbc9fdf3bf8960b5d879522b7799ddba59e76237ee3",
+          "archive": "none",
+          "mirrors": [
+            "https://www.modelscope.cn/models/Qdrant/bge-small-zh-v1.5/resolve/master/special_tokens_map.json",
+            "https://hf-mirror.com/Qdrant/bge-small-zh-v1.5/resolve/main/special_tokens_map.json",
+            "https://huggingface.co/Qdrant/bge-small-zh-v1.5/resolve/main/special_tokens_map.json"
+          ]
+        },
+        {
+          "path": "models--Qdrant--bge-small-zh-v1.5/snapshots/46fbe35fd4374a00fee7de77dfddaeb6dd6a2c59/tokenizer.json",
+          "size_bytes": 439125,
+          "sha256": "48cea5d44424912a6fd1ea647bf4fe50b55ab8b1e5879c3275f80e339e8fae26",
+          "archive": "none",
+          "mirrors": [
+            "https://www.modelscope.cn/models/Qdrant/bge-small-zh-v1.5/resolve/master/tokenizer.json",
+            "https://hf-mirror.com/Qdrant/bge-small-zh-v1.5/resolve/main/tokenizer.json",
+            "https://huggingface.co/Qdrant/bge-small-zh-v1.5/resolve/main/tokenizer.json"
+          ]
+        },
+        {
+          "path": "models--Qdrant--bge-small-zh-v1.5/snapshots/46fbe35fd4374a00fee7de77dfddaeb6dd6a2c59/model_optimized.onnx",
+          "size_bytes": 94781076,
+          "sha256": "1294ea4b6331115a353d81f96b85e8c8d7fdcc284453d5b2fab5b016230aad38",
+          "archive": "none",
+          "redirect_hosts": [
+            "cdn-lfs-cn-1.modelscope.cn",
+            "cas-bridge.xethub.hf.co"
+          ],
+          "mirrors": [
+            "https://www.modelscope.cn/models/Qdrant/bge-small-zh-v1.5/resolve/master/model_optimized.onnx",
+            "https://hf-mirror.com/Qdrant/bge-small-zh-v1.5/resolve/main/model_optimized.onnx",
+            "https://huggingface.co/Qdrant/bge-small-zh-v1.5/resolve/main/model_optimized.onnx"
+          ]
+        },
+        {
+          "path": "models--Qdrant--bge-small-zh-v1.5/refs/main",
+          "size_bytes": 40,
+          "sha256": "d96bbba2e83389b41a9df058631daa5a8b6f3fcb4444a1a8a4acfd063636f3db",
+          "archive": "none",
+          "mirrors": [
+            "https://www.modelscope.cn/models/Qdrant/bge-small-zh-v1.5/resolve/master/refs/main"
+          ],
+          "inline": "46fbe35fd4374a00fee7de77dfddaeb6dd6a2c59"
+        }
+      ]
+    },
+    {
+      "id": "local-generation",
+      "version": "qwen3-4b-instruct-2507-q4-k-m",
+      "label": "本地问答能力",
+      "display_name": "Qwen3-4B-Instruct-2507",
+      "license": "Apache-2.0",
+      "files": [
+        {
+          "path": "Qwen3-4B-Instruct-2507-Q4_K_M.gguf",
+          "size_bytes": 2497281120,
+          "sha256": "3605803b982cb64aead44f6c1b2ae36e3acdb41d8e46c8a94c6533bc4c67e597",
+          "archive": "none",
+          "redirect_hosts": [
+            "cdn-lfs-cn-1.modelscope.cn",
+            "us.aws.cdn.hf.co",
+            "cdn-lfs.hf.co",
+            "cdn-lfs-us-1.hf.co",
+            "cas-bridge.xethub.hf.co"
+          ],
+          "mirrors": [
+            "https://www.modelscope.cn/models/unsloth/Qwen3-4B-Instruct-2507-GGUF/resolve/master/Qwen3-4B-Instruct-2507-Q4_K_M.gguf",
+            "https://hf-mirror.com/unsloth/Qwen3-4B-Instruct-2507-GGUF/resolve/main/Qwen3-4B-Instruct-2507-Q4_K_M.gguf",
+            "https://huggingface.co/unsloth/Qwen3-4B-Instruct-2507-GGUF/resolve/main/Qwen3-4B-Instruct-2507-Q4_K_M.gguf"
+          ]
+        }
+      ]
+    }
+  ],
+  "profiles": [
+    {
+      "profile": "FAST",
+      "label": "快速",
+      "component_ids": ["local-runtime", "local-embedding", "local-generation"],
+      "install_bytes": 2570000000,
+      "available": true
+    },
+    {
+      "profile": "BALANCED",
+      "label": "均衡",
+      "component_ids": ["local-runtime", "local-embedding", "local-generation"],
+      "install_bytes": 2570000000,
+      "available": true
+    },
+    {
+      "profile": "QUALITY",
+      "label": "高质量",
+      "component_ids": [],
+      "install_bytes": 0,
+      "available": false
+    }
+  ]
+}

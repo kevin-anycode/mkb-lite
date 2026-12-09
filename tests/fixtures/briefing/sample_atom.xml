@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="utf-8"?>
+<feed xmlns="http://www.w3.org/2005/Atom"><title>自定义源</title>
+<entry><title>Atom 条目标题</title><link href="https://example.com/atom-post"/><summary>正文摘要。</summary><updated>2026-10-08T09:00:00Z</updated></entry>
+</feed>

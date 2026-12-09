@@ -1,0 +1,11 @@
+{
+  "schema_version": 1,
+  "embedding_candidates": [
+    {"name": "BAAI/bge-small-zh-v1.5", "runtime": "FastEmbed", "license": "MIT", "status": "smoke_passed"},
+    {"name": "BAAI/bge-m3", "runtime": "ONNX", "license": "MIT", "status": "requires_cpu_benchmark"}
+  ],
+  "chat_candidates": [
+    {"name": "Qwen3-4B-Instruct-GGUF", "runtime": "llama.cpp", "license": "Apache-2.0", "status": "requires_license_and_cpu_benchmark"},
+    {"name": "Qwen3-8B-Instruct-GGUF", "runtime": "llama.cpp", "license": "Apache-2.0", "status": "requires_memory_benchmark"}
+  ]
+}

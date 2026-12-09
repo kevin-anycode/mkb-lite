@@ -1,0 +1,2 @@
+"""Locator-preserving text chunking."""
+

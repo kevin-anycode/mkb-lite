@@ -1,0 +1,516 @@
+{
+  "workbook": "golden_orders.xlsx",
+  "description": "黄金问答对：dsl 由测试直接注入绕过 LLM，确定性断言行号与数值；external_model 列出接入真模型测准确率的用例 id。",
+  "external_model": [
+    "F01",
+    "F02",
+    "F04",
+    "A01",
+    "A02",
+    "R01",
+    "R03"
+  ],
+  "cases": [
+    {
+      "id": "F01",
+      "question": "筛选金额大于 5000 的订单",
+      "dsl": {
+        "kind": "filter",
+        "column": "金额",
+        "op": "gt",
+        "value": 5000
+      },
+      "expect": {
+        "kind": "filter",
+        "row_numbers": [
+          2,
+          9,
+          12,
+          13,
+          16,
+          17,
+          20,
+          23,
+          25
+        ],
+        "matched_count": 9
+      }
+    },
+    {
+      "id": "F02",
+      "question": "状态是已完成的订单有哪些",
+      "dsl": {
+        "kind": "filter",
+        "column": "状态",
+        "op": "eq",
+        "value": "已完成"
+      },
+      "expect": {
+        "kind": "filter",
+        "row_numbers": [
+          2,
+          3,
+          5,
+          7,
+          9,
+          10,
+          11,
+          13,
+          15,
+          16,
+          18,
+          19,
+          21,
+          23,
+          24
+        ],
+        "matched_count": 15
+      }
+    },
+    {
+      "id": "F03",
+      "question": "数量不少于 10 的行",
+      "dsl": {
+        "kind": "filter",
+        "column": "数量",
+        "op": "ge",
+        "value": 10
+      },
+      "expect": {
+        "kind": "filter",
+        "row_numbers": [
+          3,
+          5,
+          6,
+          10,
+          12,
+          13,
+          19,
+          20,
+          24
+        ],
+        "matched_count": 9
+      }
+    },
+    {
+      "id": "F04",
+      "question": "客户名称包含华润的订单",
+      "dsl": {
+        "kind": "filter",
+        "column": "客户",
+        "op": "contains",
+        "value": "华润"
+      },
+      "expect": {
+        "kind": "filter",
+        "row_numbers": [
+          2,
+          6,
+          14,
+          21
+        ],
+        "matched_count": 4
+      }
+    },
+    {
+      "id": "F05",
+      "question": "产品以打印开头的订单",
+      "dsl": {
+        "kind": "filter",
+        "column": "产品",
+        "op": "starts_with",
+        "value": "打印"
+      },
+      "expect": {
+        "kind": "filter",
+        "row_numbers": [
+          4,
+          11,
+          16,
+          21,
+          23
+        ],
+        "matched_count": 5
+      }
+    },
+    {
+      "id": "F06",
+      "question": "金额低于 3000 的订单",
+      "dsl": {
+        "kind": "filter",
+        "column": "金额",
+        "op": "lt",
+        "value": 3000
+      },
+      "expect": {
+        "kind": "filter",
+        "row_numbers": [
+          8,
+          10,
+          11,
+          14,
+          15,
+          18,
+          24
+        ],
+        "matched_count": 7
+      }
+    },
+    {
+      "id": "F07",
+      "question": "地区为西南的订单",
+      "dsl": {
+        "kind": "filter",
+        "column": "地区",
+        "op": "eq",
+        "value": "西南"
+      },
+      "expect": {
+        "kind": "filter",
+        "row_numbers": [
+          10,
+          12,
+          17,
+          23
+        ],
+        "matched_count": 4
+      }
+    },
+    {
+      "id": "F08",
+      "question": "订单编号以 SO-2026-01 开头的订单",
+      "dsl": {
+        "kind": "filter",
+        "column": "订单编号",
+        "op": "starts_with",
+        "value": "SO-2026-01"
+      },
+      "expect": {
+        "kind": "filter",
+        "row_numbers": [
+          11,
+          12,
+          13,
+          14,
+          15,
+          16,
+          17,
+          18,
+          19,
+          20
+        ],
+        "matched_count": 10
+      }
+    },
+    {
+      "id": "F09",
+      "question": "状态不是已取消的订单",
+      "dsl": {
+        "kind": "filter",
+        "column": "状态",
+        "op": "ne",
+        "value": "已取消"
+      },
+      "expect": {
+        "kind": "filter",
+        "row_numbers": [
+          2,
+          3,
+          4,
+          5,
+          7,
+          8,
+          9,
+          10,
+          11,
+          13,
+          14,
+          15,
+          16,
+          17,
+          18,
+          19,
+          21,
+          22,
+          23,
+          24,
+          25
+        ],
+        "matched_count": 21
+      }
+    },
+    {
+      "id": "F10",
+      "question": "下单日期在 2026-03 开头的订单",
+      "dsl": {
+        "kind": "filter",
+        "column": "下单日期",
+        "op": "starts_with",
+        "value": "2026-03"
+      },
+      "expect": {
+        "kind": "filter",
+        "row_numbers": [
+          14,
+          15,
+          16,
+          17,
+          18,
+          19,
+          20
+        ],
+        "matched_count": 7
+      }
+    },
+    {
+      "id": "A01",
+      "question": "按地区汇总金额",
+      "dsl": {
+        "kind": "aggregate",
+        "group_by": "地区",
+        "agg": "sum",
+        "agg_column": "金额"
+      },
+      "expect": {
+        "kind": "aggregate",
+        "groups": [
+          {
+            "key": "华东",
+            "value": 29100,
+            "count": 8
+          },
+          {
+            "key": "华北",
+            "value": 37050,
+            "count": 7
+          },
+          {
+            "key": "华南",
+            "value": 30920,
+            "count": 5
+          },
+          {
+            "key": "西南",
+            "value": 25210,
+            "count": 4
+          }
+        ]
+      }
+    },
+    {
+      "id": "A02",
+      "question": "按状态统计各有多少笔订单",
+      "dsl": {
+        "kind": "aggregate",
+        "group_by": "状态",
+        "agg": "count",
+        "agg_column": null
+      },
+      "expect": {
+        "kind": "aggregate",
+        "groups": [
+          {
+            "key": "已完成",
+            "value": 15,
+            "count": 15
+          },
+          {
+            "key": "待发货",
+            "value": 6,
+            "count": 6
+          },
+          {
+            "key": "已取消",
+            "value": 3,
+            "count": 3
+          }
+        ]
+      }
+    },
+    {
+      "id": "A03",
+      "question": "按产品算平均单价",
+      "dsl": {
+        "kind": "aggregate",
+        "group_by": "产品",
+        "agg": "avg",
+        "agg_column": "单价"
+      },
+      "expect": {
+        "kind": "aggregate",
+        "groups": [
+          {
+            "key": "显示器",
+            "value": 1200,
+            "count": 7
+          },
+          {
+            "key": "键盘",
+            "value": 150,
+            "count": 7
+          },
+          {
+            "key": "打印机",
+            "value": 2500,
+            "count": 5
+          },
+          {
+            "key": "办公椅",
+            "value": 480,
+            "count": 5
+          }
+        ]
+      }
+    },
+    {
+      "id": "A04",
+      "question": "按客户汇总数量",
+      "dsl": {
+        "kind": "aggregate",
+        "group_by": "客户",
+        "agg": "sum",
+        "agg_column": "数量"
+      },
+      "expect": {
+        "kind": "aggregate",
+        "groups": [
+          {
+            "key": "华润万家",
+            "value": 45,
+            "count": 4
+          },
+          {
+            "key": "蓝鲸科技",
+            "value": 38,
+            "count": 4
+          },
+          {
+            "key": "恒信贸易",
+            "value": 61,
+            "count": 5
+          },
+          {
+            "key": "天启物流",
+            "value": 31,
+            "count": 4
+          },
+          {
+            "key": "北方证券",
+            "value": 38,
+            "count": 3
+          },
+          {
+            "key": "赤兔出行",
+            "value": 37,
+            "count": 4
+          }
+        ]
+      }
+    },
+    {
+      "id": "A05",
+      "question": "按状态看金额最大多少",
+      "dsl": {
+        "kind": "aggregate",
+        "group_by": "状态",
+        "agg": "max",
+        "agg_column": "金额"
+      },
+      "expect": {
+        "kind": "aggregate",
+        "groups": [
+          {
+            "key": "已完成",
+            "value": 12000,
+            "count": 15
+          },
+          {
+            "key": "待发货",
+            "value": 8400,
+            "count": 6
+          },
+          {
+            "key": "已取消",
+            "value": 6000,
+            "count": 3
+          }
+        ]
+      }
+    },
+    {
+      "id": "A06",
+      "question": "按地区看最少数量",
+      "dsl": {
+        "kind": "aggregate",
+        "group_by": "地区",
+        "agg": "min",
+        "agg_column": "数量"
+      },
+      "expect": {
+        "kind": "aggregate",
+        "groups": [
+          {
+            "key": "华东",
+            "value": 1,
+            "count": 8
+          },
+          {
+            "key": "华北",
+            "value": 3,
+            "count": 7
+          },
+          {
+            "key": "华南",
+            "value": 2,
+            "count": 5
+          },
+          {
+            "key": "西南",
+            "value": 4,
+            "count": 4
+          }
+        ]
+      }
+    },
+    {
+      "id": "R01",
+      "question": "今天天气怎么样？",
+      "dsl": {
+        "kind": "unknown"
+      },
+      "expect": {
+        "kind": "unknown"
+      }
+    },
+    {
+      "id": "R02",
+      "question": "帮我写一段年会开场白。",
+      "dsl": {
+        "kind": "unknown"
+      },
+      "expect": {
+        "kind": "unknown"
+      }
+    },
+    {
+      "id": "R03",
+      "question": "哪个订单最赚钱？",
+      "dsl": {
+        "kind": "unknown"
+      },
+      "expect": {
+        "kind": "unknown"
+      }
+    },
+    {
+      "id": "R04",
+      "question": "老板怎么看这份表？",
+      "dsl": {
+        "kind": "unknown"
+      },
+      "expect": {
+        "kind": "unknown"
+      }
+    }
+  ]
+}

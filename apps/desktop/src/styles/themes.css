@@ -1,0 +1,65 @@
+:root,
+:root[data-theme="spruce-blue"] {
+  color-scheme: light;
+  /* Apple 系统色：systemGroupedBackground / label / secondaryLabel / separator */
+  --color-primary: #3a3a3c;
+  --color-background: #f2f2f7;
+  --color-foreground: #1c1c1e;
+  --color-card: #ffffff;
+  --color-card-foreground: #1c1c1e;
+  --color-muted: #e9e9eb;
+  --color-muted-foreground: #636366;
+  --color-border: #e4e4e9;
+  --color-hover: #edeff4;
+  --color-destructive: #ff3b30;
+  --color-success: #248a3d;
+  --color-success-soft: #e8f8ee;
+  --color-focus: rgba(0, 122, 255, 0.32);
+}
+
+:root[data-theme="paper-warm"] {
+  color-scheme: light;
+  --color-primary: #665b4e;
+  --color-background: #f7f4ed;
+  --color-foreground: #29241f;
+  --color-card: #fffdf8;
+  --color-card-foreground: #29241f;
+  --color-muted: #eee8dc;
+  --color-muted-foreground: #62594f;
+  --color-border: #ded5c7;
+  --color-hover: #f2ece1;
+  --color-destructive: #b42318;
+  --color-focus: rgba(120, 90, 55, 0.34);
+}
+
+:root[data-theme="midnight-blue"] {
+  color-scheme: dark;
+  --color-primary: #a8b8d8;
+  --color-background: #111827;
+  --color-foreground: #f1f5f9;
+  --color-card: #182235;
+  --color-card-foreground: #f1f5f9;
+  --color-muted: #26344d;
+  --color-muted-foreground: #b9c6dc;
+  --color-border: #34435d;
+  --color-hover: #243149;
+  --color-destructive: #f87171;
+  --color-focus: rgba(96, 165, 250, 0.55);
+  --shadow-md: 0 5px 18px rgba(0, 0, 0, 0.2);
+}
+
+:root[data-theme="high-contrast"] {
+  color-scheme: light;
+  --color-primary: #000000;
+  --color-background: #ffffff;
+  --color-foreground: #000000;
+  --color-card: #ffffff;
+  --color-card-foreground: #000000;
+  --color-muted: #eeeeee;
+  --color-muted-foreground: #1f1f1f;
+  --color-border: #000000;
+  --color-hover: #e5e5e5;
+  --color-destructive: #9b0000;
+  --color-focus: #ffbf00;
+  --shadow-md: none;
+}

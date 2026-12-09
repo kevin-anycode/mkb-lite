@@ -1,0 +1,9 @@
+# cmd.exe 解析含 LF 行尾的批处理会出现"块错位"，必须 CRLF。
+*.bat text eol=crlf
+# PowerShell 脚本统一 CRLF（Windows PowerShell 5.1 对 LF 也能跑，但保持一致）。
+*.ps1 text eol=crlf
+# bash / mac 启动脚本混入 CRLF 会在 mac 上跑挂（\r 进命令行），必须 LF。
+*.sh text eol=lf
+*.command text eol=lf
+# 测试语料按字节比较（重复文件检测依赖 CRLF/LF 差异），禁止行尾转换
+tests/fixtures/** -text
