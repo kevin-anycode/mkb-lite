@@ -81,6 +81,7 @@
 
 ## 后续可选事项
 
-- 增加 GitHub Actions（lint + typecheck + pytest + vitest）与 Issue/PR 模板；
-- 更新 README 截图（当前没有截图，避免沿用商业版素材）；
-- 如需要开箱即用的 exe，可在 lite 仓库补一套轻量 PyInstaller 打包脚本（不含模型）。
+- [x] GitHub Actions（lint + typecheck + pytest + vitest）与 Issue/PR 模板（`.github/`）；
+- [x] 发布脚本 `scripts/publish.ps1` 与流程说明 `docs/PUBLISHING.md`；
+- [ ] 更新 README 截图（当前没有截图，避免沿用商业版素材）；
+- [ ] 如需要开箱即用的 exe，可在 lite 仓库补一套轻量 PyInstaller 打包脚本（不含模型）。

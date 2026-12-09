@@ -28,7 +28,7 @@ MKB 是一个**完全在本机运行**的文件检索与问答工具：导入自
 
 - Windows 10/11（主要目标平台；服务端部分代码可在 macOS/Linux 跑通，但未做完整验证）
 - Python 3.12、[uv](https://docs.astral.sh/uv/)
-- Node.js 20+、pnpm
+- Node.js 20+、npm
 - 可选：本地大模型（默认 Qwen3-4B-Instruct-2507 GGUF，约 2.8 GB），不装也能搜索原文
 
 ## 快速开始（开发模式）
@@ -42,9 +42,9 @@ uv run mkb-service serve --data-root "$env:APPDATA\com.mkb.desktop" --host 127.0
 
 # 3) 另开一个终端启动前端
 cd apps/desktop
-pnpm install
+npm ci
 $env:MKB_SERVICE_ORIGIN="http://127.0.0.1:7490"
-pnpm dev
+npm run dev
 ```
 
 浏览器打开 `http://127.0.0.1:1420`。首次启动会引导导入资料；也可以在
@@ -56,16 +56,19 @@ pnpm dev
 
 ```powershell
 # 后端
-uv run ruff check src/mkb_core
-uv run mypy src/mkb_core
-uv run pytest tests/unit
+uv run ruff check src/mkb_core tests
+uv run pytest tests/unit tests/integration/api
 
 # 前端
 cd apps/desktop
-pnpm lint
-pnpm typecheck
-pnpm test
+npm ci
+npx tsc -b
+npm run lint
+npx vitest run
 ```
+
+CI 配置见 `.github/workflows/ci.yml`；发布到 GitHub / Gitee 的步骤见
+[`docs/PUBLISHING.md`](docs/PUBLISHING.md)。
 
 ## 模型与第三方组件
 
