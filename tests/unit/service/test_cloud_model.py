@@ -6,8 +6,8 @@ import pytest
 
 from mkb_core.generation.cloud import OpenAICompatibleClient
 from mkb_core.generation.routing import RoutingGenerationClient
-from mkb_core.storage.credentials import MemoryCredentialVault
 from mkb_core.service.cloud_model import CloudModelService
+from mkb_core.storage.credentials import MemoryCredentialVault
 
 
 @pytest.fixture
@@ -192,9 +192,11 @@ def test_available_models_maps_failures_to_friendly_errors(
     def handler(_request: httpx.Request) -> httpx.Response:
         return httpx.Response(status_code, json=payload)
 
-    with httpx.Client(transport=httpx.MockTransport(handler)) as http_client:
-        with pytest.raises(MkbError) as excinfo:
-            service.available_models(http_client=http_client)
+    with (
+        httpx.Client(transport=httpx.MockTransport(handler)) as http_client,
+        pytest.raises(MkbError) as excinfo,
+    ):
+        service.available_models(http_client=http_client)
     assert message_part in str(excinfo.value.args[0])
 
 

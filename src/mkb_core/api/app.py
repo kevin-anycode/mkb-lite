@@ -725,9 +725,6 @@ def create_app(
             "schema_version": _API_SCHEMA_VERSION,
             "status": "ok",
             "model_status": model_status_provider(),
-            # 原生壳（MKB.exe）接管托盘/宠物/热键：它启动服务时会带 MKB_NATIVE_SHELL=1，
-            # 壳据此判断要不要重启一个「别人的」服务，避免出现双宠物/双托盘图标。
-            "native_shell": os.environ.get("MKB_NATIVE_SHELL", "").strip() == "1",
         }
 
     def model_services() -> ModelApiServices:
@@ -750,10 +747,10 @@ def create_app(
 
     @app.post("/v1/window/open", dependencies=[authorized])
     def open_app_window(body: OpenWindowBody) -> JSONResponse:
-        """用和托盘/宠物相同的方式打开一个独立应用窗口（浏览器 app 模式）。"""
+        """打开一个独立应用窗口（浏览器 app 模式）。"""
         # 主窗口已存在时 mkb-open-window.ps1 只会聚焦旧窗口、丢弃 view；
         # 这里先记一条导航信号，让已开的主窗口在轮询里切到目标页。
-        # chat/quick 是独立窗口专用 view，主窗口没有对应页面，跳过。
+        # quick 是独立窗口专用 view，主窗口没有对应页面，跳过。
         if services.navigation is not None and body.view not in {"chat", "quick"}:
             services.navigation.emit(body.view)
         try:
@@ -766,7 +763,7 @@ def create_app(
 
     @app.get("/v1/window/navigation", dependencies=[authorized])
     def poll_window_navigation() -> JSONResponse:
-        """主窗口轮询导航信号：宠物/托盘点击后把已开的主窗切到对应页。"""
+        """主窗口轮询导航信号：托盘/快捷键打开后把已开的主窗切到对应页。"""
         if services.navigation is None:
             return _versioned({"seq_id": 0, "view": None, "at": None})
         return _versioned(services.navigation.poll())
@@ -1578,9 +1575,6 @@ def create_app(
     # 划词搜索：热键循环把取词结果写进内存服务；poll 调用即窗口心跳（>10s
     # 无心跳视为窗口未开，热键线程据此自动开窗/发 Toast）。改键热更新经命令
     # 队列同步等热键线程结果：非法组合 400 HOTKEY_INVALID，冲突 200+conflict。
-    # ------------------------------------------------------------- 每日简报
-
-
     @app.post("/v1/extract", dependencies=[authorized])
     def submit_text_extract(body: TextExtractBody) -> JSONResponse:
         if services.text_extract is None:
@@ -1712,7 +1706,6 @@ def create_app(
             }
         )
 
-    # ------------------------------------------------------------ 会议纪要
 
 
     @app.get("/v1/selection-search/poll", dependencies=[authorized])
@@ -1771,7 +1764,6 @@ def create_app(
             }
         )
 
-    # 桌面宠物：设置页与托盘菜单共用同一个开关（写 pet.json，立刻生效）。
     _pet_entitlement_cache: dict[str, float | bool] = {"at": -1e9, "entitled": True}
 
 

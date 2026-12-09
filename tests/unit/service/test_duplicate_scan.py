@@ -351,7 +351,7 @@ def test_service_scan_fixture_finds_four_kinds_and_never_touches_files(
         assert similar_group.similarity is not None
         assert 0.85 <= similar_group.similarity <= 1.0
 
-        # 组排序：member_count × total_bytes 倒序 → docx 对（体积最大）第一。
+        # 组排序：member_count x total_bytes 倒序 → docx 对（体积最大）第一。
         assert page.items[0].kind == "SIMILAR"
         # 组内成员按 modified_ns 倒序。
         members = similar_group.members

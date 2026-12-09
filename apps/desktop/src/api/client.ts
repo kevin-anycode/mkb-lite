@@ -34,42 +34,13 @@ import type {
   ToolResult,
   ImportRoot,
   KnowledgeBase,
-  LanDiagnostics,
-  LanConversation,
-  LanFirewallRepair,
-  LanNetworkCheck,
-  LanMessage,
-  LanMessagePage,
-  LanPeer,
-  LanSettingsResult,
-  LanSettingsUpdate,
-  LanStatus,
-  LanConversationSendResult,
-  LanTransfer,
-  LicensePurchasePoll,
-  LicensePurchaseStart,
-  LicenseStatus,
   NotificationFeed,
-  PetConfig,
-  PetKind,
   ReminderItem,
   ReminderHistoryList,
   ReminderList,
   ScanResult,
   ScanRoots,
   ExperienceProfile,
-  MailAccount,
-  MailMessageDetail,
-  MailMessagePage,
-  MailOverview,
-  MailReplyDraft,
-  MailSyncSettings,
-  MailSyncSummary,
-  MailTodoBuckets,
-  MailTodoItem,
-  MailWeeklyDigest,
-  Meeting,
-  MeetingAction,
   ModelCatalog,
   ModelInstallation,
   SearchPage,
@@ -87,9 +58,6 @@ import type {
   WorklogEntry,
   WorklogStatus,
   TextExtractJob,
-  BriefingReportPage,
-  BriefingTodayItem,
-  ResearchTopic,
   WorklogEntryPage,
   WorklogWeeklyReport,
   VaultEntry,
@@ -171,28 +139,8 @@ export class MkbClient {
     }
   }
 
-  async getLicense(): Promise<LicenseStatus> {
-    return this.versioned("GET", "/v1/license");
-  }
-
-  async activateLicense(key: string): Promise<LicenseStatus> {
-    return this.versioned("POST", "/v1/license/activate", { key });
-  }
-
-  async clearLicense(): Promise<LicenseStatus> {
-    return this.versioned("POST", "/v1/license/clear");
-  }
-
   /** 创建商店领取会话并打开浏览器付款页。 */
-  async startLicensePurchase(plan = "pro-year", email = ""): Promise<LicensePurchaseStart> {
-    return this.versioned("POST", "/v1/license/purchase", { plan, email });
-  }
-
   /** 查询领取会话；服务端已付款时会顺带完成本机激活。 */
-  async pollLicensePurchase(claimId: string): Promise<LicensePurchasePoll> {
-    return this.versioned("GET", `/v1/license/purchase/${encodeURIComponent(claimId)}`);
-  }
-
   async listDocuments(id: string, page = 1, pageSize = 10): Promise<DocumentPage> {
     const path = `/v1/knowledge-bases/${encodeURIComponent(id)}/documents?page=${page}&page_size=${pageSize}`;
     return this.versioned("GET", path);
@@ -485,62 +433,6 @@ export class MkbClient {
     return result.items;
   }
 
-  async listMeetings(limit = 30): Promise<Meeting[]> {
-    const result = await this.versioned(
-      "GET",
-      `/v1/meetings?limit=${limit}`,
-    ) as { items: Meeting[] };
-    return result.items;
-  }
-
-  async getMeeting(id: string): Promise<Meeting> {
-    return this.versioned("GET", `/v1/meetings/${encodeURIComponent(id)}`);
-  }
-
-  async createMeeting(input: {
-    title: string;
-    transcript: string;
-    meeting_at?: string | null;
-  }): Promise<Meeting> {
-    return this.versioned("POST", "/v1/meetings", input);
-  }
-
-  async deleteMeeting(id: string): Promise<void> {
-    try {
-      await this.transport.request("DELETE", `/v1/meetings/${encodeURIComponent(id)}`);
-    } catch (error) {
-      throw userSafeError(error);
-    }
-  }
-
-  async listMeetingActions(limit = 50, pending = true): Promise<MeetingAction[]> {
-    const result = await this.versioned(
-      "GET",
-      `/v1/meetings/actions?limit=${limit}&pending=${pending}`,
-    ) as { items: MeetingAction[] };
-    return result.items;
-  }
-
-  async toggleMeetingAction(id: string, done: boolean): Promise<MeetingAction> {
-    return this.versioned(
-      "PATCH",
-      `/v1/meetings/actions/${encodeURIComponent(id)}`,
-      { done },
-    );
-  }
-
-  async draftMailReply(
-    messageId: string,
-    tone: "concise" | "friendly" | "formal",
-    instruction = "",
-  ): Promise<MailReplyDraft> {
-    return this.versioned(
-      "POST",
-      `/v1/mail/messages/${encodeURIComponent(messageId)}/draft`,
-      { tone, instruction },
-    );
-  }
-
   async ask(question: string, knowledgeBaseIds: string[], conversationId?: string): Promise<AskResult> {
     return this.versioned("POST", "/v1/ask", {
       question,
@@ -665,55 +557,6 @@ export class MkbClient {
   async retryModelInstallation(): Promise<ModelInstallation> {
     return this.versioned("POST", "/v1/model-installation/retry");
   }
-  async listMailAccounts(): Promise<MailAccount[]> {
-    return this.versioned("GET", "/v1/mail/accounts");
-  }
-
-  async connectMailDirectory(displayName: string, directory: string): Promise<MailAccount> {
-    return this.versioned("POST", "/v1/mail/accounts", {
-      kind: "eml_directory",
-      display_name: displayName,
-      directory,
-    });
-  }
-
-  async connectMailImap(input: {
-    displayName: string;
-    address: string;
-    host: string;
-    password: string;
-    port?: number;
-  }): Promise<MailAccount> {
-    return this.versioned("POST", "/v1/mail/accounts", {
-      kind: "imap",
-      display_name: input.displayName,
-      address: input.address,
-      host: input.host,
-      password: input.password,
-      port: input.port ?? 993,
-    });
-  }
-
-  async removeMailAccount(id: string): Promise<void> {
-    try {
-      await this.transport.request("DELETE", `/v1/mail/accounts/${encodeURIComponent(id)}`);
-    } catch (error) {
-      throw userSafeError(error);
-    }
-  }
-
-  async syncMailAccount(id: string): Promise<MailSyncSummary> {
-    return this.versioned("POST", `/v1/mail/accounts/${encodeURIComponent(id)}/sync`);
-  }
-
-  async getMailSyncSettings(): Promise<MailSyncSettings> {
-    return this.versioned("GET", "/v1/mail/sync-settings");
-  }
-
-  async updateMailSyncSettings(settings: MailSyncSettings): Promise<MailSyncSettings> {
-    return this.versioned("PUT", "/v1/mail/sync-settings", settings);
-  }
-
   async listWorklogs(date: string): Promise<WorklogEntryPage> {
     return this.versioned(
       "GET", `/v1/worklogs?date=${encodeURIComponent(date)}`,
@@ -783,61 +626,6 @@ export class MkbClient {
     return `${window.location.origin}/v1/extract/export?job_ids=${ids}&format=${format}&token=${token}`;
   }
 
-  async createBriefingTopic(question: string, feedUrls: string[] = []): Promise<ResearchTopic> {
-    return this.versioned("POST", "/v1/briefing/topics", { question, feed_urls: feedUrls });
-  }
-
-  async listBriefingTopics(): Promise<{ items: ResearchTopic[] }> {
-    return this.versioned("GET", "/v1/briefing/topics");
-  }
-
-  async updateBriefingTopic(topicId: string, enabled: boolean): Promise<ResearchTopic> {
-    return this.versioned(
-      "PUT", `/v1/briefing/topics/${encodeURIComponent(topicId)}`, { enabled },
-    );
-  }
-
-  async deleteBriefingTopic(topicId: string): Promise<void> {
-    try {
-      await this.transport.request(
-        "DELETE", `/v1/briefing/topics/${encodeURIComponent(topicId)}`,
-      );
-    } catch (error) {
-      throw userSafeError(error);
-    }
-  }
-
-  async runBriefingTopic(topicId: string): Promise<{ phase: string }> {
-    return this.versioned(
-      "POST", `/v1/briefing/topics/${encodeURIComponent(topicId)}/run`,
-    );
-  }
-
-  async getBriefingTopicStatus(
-    topicId: string,
-  ): Promise<{ phase: string; error: string }> {
-    return this.versioned(
-      "GET", `/v1/briefing/topics/${encodeURIComponent(topicId)}/status`,
-    );
-  }
-
-  async listBriefingReports(
-    topicId?: string,
-    page = 1,
-    pageSize = 20,
-  ): Promise<BriefingReportPage> {
-    const query = new URLSearchParams({
-      page: String(page),
-      page_size: String(pageSize),
-    });
-    if (topicId) query.set("topic_id", encodeURIComponent(topicId));
-    return this.versioned("GET", `/v1/briefing/reports?${query.toString()}`);
-  }
-
-  async getBriefingToday(): Promise<{ items: BriefingTodayItem[] }> {
-    return this.versioned("GET", "/v1/briefing/today");
-  }
-
   async deleteWorklog(entryId: string): Promise<void> {
     try {
       await this.transport.request(
@@ -885,41 +673,6 @@ export class MkbClient {
     window.open(url, "_blank");
   }
 
-  async listMailMessages(page = 1, pageSize = 10): Promise<MailMessagePage> {
-    return this.versioned(
-      "GET",
-      `/v1/mail/messages?page=${page}&page_size=${pageSize}`,
-    );
-  }
-
-  async getMailMessage(id: string): Promise<MailMessageDetail> {
-    return this.versioned("GET", `/v1/mail/messages/${encodeURIComponent(id)}`);
-  }
-
-  async analyzeMailMessage(id: string): Promise<object> {
-    return this.versioned("POST", `/v1/mail/messages/${encodeURIComponent(id)}/analyze`);
-  }
-
-  async getMailTodoBuckets(): Promise<MailTodoBuckets> {
-    return this.versioned("GET", "/v1/mail/todos");
-  }
-
-  async actMailTodo(id: string, action: "confirm" | "complete" | "ignore" | "reopen"): Promise<MailTodoItem> {
-    return this.versioned("POST", `/v1/mail/todos/${encodeURIComponent(id)}/${action}`);
-  }
-
-  async getMailOverview(): Promise<MailOverview> {
-    return this.versioned("GET", "/v1/mail/overview");
-  }
-
-  async getLatestMailDigest(): Promise<MailWeeklyDigest | null> {
-    return this.versioned("GET", "/v1/mail/digest/latest");
-  }
-
-  async generateMailDigest(): Promise<MailWeeklyDigest> {
-    return this.versioned("POST", "/v1/mail/digest/generate");
-  }
-
   async pickLocalFolder(): Promise<string | null> {
     const result = await this.versioned<{ path: string | null }>(
       "POST",
@@ -928,7 +681,7 @@ export class MkbClient {
     return result.path;
   }
 
-  /** 打开独立应用窗口（chat / lan / settings …），复用托盘同款开窗脚本。 */
+  /** 打开独立应用窗口（例如 settings），复用托盘同款开窗脚本。 */
   async openAppWindow(view: string): Promise<void> {
     await this.versioned("POST", "/v1/window/open", { view });
   }
@@ -1013,7 +766,7 @@ export class MkbClient {
   }
 
   /**
-   * 导航信号：宠物/托盘点击后把已开的主窗切到对应页（3s 一次，seq_id 去重）。
+   * 导航信号：托盘/快捷键打开时把已开的主窗切到对应页（3s 一次，seq_id 去重）。
    * 主窗口已存在时 mkb-open-window.ps1 只聚焦旧窗口、丢弃 view，
    * 已开的窗口只能靠这个信号知道「有人想让我去哪」。
    */
@@ -1037,21 +790,7 @@ export class MkbClient {
     return this.versioned("PUT", "/v1/selection-search/hotkey", input);
   }
 
-  /** 桌面宠物当前状态；非 Windows/宠物没起来时 available=false。 */
-  async getPet(): Promise<PetConfig> {
-    return this.versioned("GET", "/v1/pet");
-  }
-
-  /** 显示/隐藏桌面宠物、调整大小或切换造型：写 pet.json 并立刻生效。 */
-  async updatePet(input: {
-    enabled?: boolean;
-    scale?: number;
-    kind?: PetConfig["kind"];
-  }): Promise<PetConfig> {
-    return this.versioned("PUT", "/v1/pet", input);
-  }
-
-  /** 待办提醒：今天的工作日志 + 邮件待办 + 自定义定时提醒。 */
+  /** 待办提醒：今天的工作日志 + 自定义定时提醒。 */
   async getReminders(): Promise<ReminderList> {
     return this.versioned("GET", "/v1/reminders");
   }
@@ -1169,188 +908,4 @@ export class MkbClient {
     return uploadVaultFilesToService(files, parentId, storedToken() ?? "");
   }
 
-  // ------------------------------------------------------------------ 局域网协作
-
-  async getLanStatus(): Promise<LanStatus> {
-    return this.versioned("GET", "/v1/lan/status");
-  }
-
-  async getLanSettings(): Promise<LanSettingsResult> {
-    return this.versioned("GET", "/v1/lan/settings");
-  }
-
-  async updateLanSettings(patch: LanSettingsUpdate): Promise<LanSettingsResult> {
-    return this.versioned("PATCH", "/v1/lan/settings", patch);
-  }
-
-  async listLanPeers(): Promise<LanPeer[]> {
-    const result = await this.versioned<{ items: LanPeer[] }>("GET", "/v1/lan/peers");
-    return result.items;
-  }
-
-  /** 取头像 PNG 的 blob URL（<img> 不能带 header，走 token query；失败返回 null）。 */
-  async lanAvatarUrl(deviceId: string): Promise<string | null> {
-    try {
-      const url =
-        `${window.location.origin}/v1/lan/avatar/${encodeURIComponent(deviceId)}` +
-        `?token=${encodeURIComponent(storedToken() ?? "")}`;
-      const response = await fetch(url);
-      if (!response.ok) return null;
-      const blob = await response.blob();
-      return URL.createObjectURL(blob);
-    } catch {
-      return null;
-    }
-  }
-
-  async uploadLanAvatar(pngBase64: string): Promise<LanSettingsResult> {
-    return this.versioned("PATCH", "/v1/lan/settings", { avatar: pngBase64 });
-  }
-
-  /** 拖拽文件内容上传：浏览器拿不到本地路径，把内容交给本机服务落盘。
-   *  返回服务端路径列表，随后走 sendLanPathsToConversation 完成传输。 */
-  async uploadLanDroppedFiles(files: File[]): Promise<string[]> {
-    const form = new FormData();
-    for (const file of files) form.append("files", file);
-    const token = encodeURIComponent(storedToken() ?? "");
-    const response = await fetch(
-      `${window.location.origin}/v1/lan/files/upload?token=${token}`,
-      { method: "POST", body: form },
-    );
-    if (!response.ok) throw new Error(`上传失败（${response.status}）`);
-    const payload = (await response.json()) as { data?: { paths?: string[] } };
-    const paths = payload.data?.paths ?? [];
-    if (paths.length === 0) throw new Error("上传后没有返回文件路径");
-    return paths;
-  }
-
-  /** 当前宠物的品牌图标 blob URL（侧边栏随宠物换；失败回退 null 用内置图）。 */
-  async petIconUrl(): Promise<string | null>;
-  /** 指定宠物的图标 blob URL（设置页下拉框按宠物取图；失败回退 null）。 */
-  async petIconUrl(kind: PetKind): Promise<string | null>;
-  async petIconUrl(kind?: PetKind): Promise<string | null> {
-    try {
-      const url =
-        `${window.location.origin}/v1/pet/icon` +
-        (kind ? `?kind=${encodeURIComponent(kind)}&` : "?") +
-        `token=${encodeURIComponent(storedToken() ?? "")}`;
-      const response = await fetch(url);
-      if (!response.ok) return null;
-      const blob = await response.blob();
-      return URL.createObjectURL(blob);
-    } catch {
-      return null;
-    }
-  }
-
-  /** 从本地路径生成头像（服务端读图并统一转 256px PNG）。 */
-  async uploadLanAvatarFromPath(path: string): Promise<LanSettingsResult> {
-    return this.versioned("POST", "/v1/lan/avatar/upload", { path });
-  }
-
-  async blockLanPeer(deviceId: string, blocked: boolean): Promise<void> {
-    await this.versioned("POST", `/v1/lan/peers/${encodeURIComponent(deviceId)}/block`, {
-      blocked,
-    });
-  }
-
-  async listLanMessages(
-    before?: string,
-    limit = 50,
-    conversationId?: string,
-  ): Promise<LanMessagePage> {
-    const params = new URLSearchParams({ limit: String(limit) });
-    if (before) params.set("before", before);
-    if (conversationId) params.set("conversation_id", conversationId);
-    return this.versioned("GET", `/v1/lan/messages?${params.toString()}`);
-  }
-
-  async listLanConversations(): Promise<LanConversation[]> {
-    const result = await this.versioned<{ items: LanConversation[] }>(
-      "GET",
-      "/v1/lan/conversations",
-    );
-    return result.items;
-  }
-
-  async sendLanMessage(
-    body: string,
-    replyTo?: string,
-    toDeviceId?: string,
-  ): Promise<LanMessage> {
-    return this.versioned("POST", "/v1/lan/messages", {
-      body,
-      ...(replyTo ? { reply_to: replyTo } : {}),
-      ...(toDeviceId ? { to_device_id: toDeviceId } : {}),
-    });
-  }
-
-  async markLanRead(conversationId?: string): Promise<number> {
-    const result = await this.versioned<{ marked: number }>(
-      "POST",
-      "/v1/lan/messages/read",
-      conversationId ? { conversation_id: conversationId } : {},
-    );
-    return result.marked;
-  }
-
-  async listLanTransfers(limit = 50): Promise<LanTransfer[]> {
-    const result = await this.versioned<{ items: LanTransfer[] }>(
-      "GET", `/v1/lan/transfers?limit=${limit}`,
-    );
-    return result.items;
-  }
-
-  async confirmLanTransfer(id: string, accept: boolean): Promise<{ transfer_id: string }> {
-    return this.versioned(
-      "POST", `/v1/lan/transfers/${encodeURIComponent(id)}/confirm`, { accept },
-    );
-  }
-
-  async declineLanTransfer(id: string): Promise<{ transfer_id: string }> {
-    return this.versioned("POST", `/v1/lan/transfers/${encodeURIComponent(id)}/decline`);
-  }
-
-  async cancelLanTransfer(id: string): Promise<{ transfer_id: string }> {
-    return this.versioned("POST", `/v1/lan/transfers/${encodeURIComponent(id)}/cancel`);
-  }
-
-  /** 把本机路径（Tauri 对话框 / 浏览器端已上传到临时目录的路径）发给某台设备。 */
-  async sendLanPaths(deviceId: string, paths: string[], note = ""): Promise<LanTransfer> {
-    return this.versioned("POST", "/v1/lan/outbox/paths", {
-      device_id: deviceId,
-      paths,
-      note,
-    });
-  }
-
-  /** 向会话发文件：私聊 dm:<id> 发给对方；群聊 lan:local 群发全部在线设备。 */
-  async sendLanPathsToConversation(
-    conversationId: string,
-    paths: string[],
-    note = "",
-  ): Promise<LanConversationSendResult> {
-    return this.versioned("POST", "/v1/lan/outbox/paths", {
-      conversation_id: conversationId,
-      paths,
-      note,
-    });
-  }
-
-  async getLanDiagnostics(): Promise<LanDiagnostics> {
-    return this.versioned("POST", "/v1/lan/diagnostics");
-  }
-
-  async runLanNetworkCheck(): Promise<LanNetworkCheck> {
-    return this.versioned("POST", "/v1/lan/network-check");
-  }
-
-  async restartLan(): Promise<LanStatus> {
-    return this.versioned("POST", "/v1/lan/restart");
-  }
-
-  /** 添加 Windows 防火墙入站规则（必要时弹 UAC），失败时返回手动命令。 */
-  async repairLanFirewall(): Promise<LanFirewallRepair> {
-    return this.versioned("POST", "/v1/lan/firewall/repair");
-  }
 }

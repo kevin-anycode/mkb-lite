@@ -1,9 +1,9 @@
 """pypdf 字体描述符容错补丁：冗余 /FontFile 键不再导致提取崩溃。"""
 
-from types import SimpleNamespace
+
+from pypdf._font import Font
 
 import mkb_core.parsing.pdf  # noqa: F401  导入即应用补丁
-from pypdf._font import Font
 
 
 class _FakeIndirect:

@@ -147,11 +147,7 @@ function formatCreated(isoUtc: string): string {
   return entryDay === today ? hm : `${entryDay.slice(5)} ${hm}`;
 }
 
-function formatBytes(bytes: number): string {
-  if (bytes >= 1024 ** 2) return `${(bytes / 1024 ** 2).toFixed(1)} MB`;
-  if (bytes >= 1024) return `${Math.round(bytes / 1024)} KB`;
-  return `${bytes} B`;
-}
+
 
 export function WorkLogPage({
   api,
@@ -379,9 +375,7 @@ export function WorkLogPage({
     }
   }
 
-  function requestRemove(entry: WorklogEntry) {
-    setPendingDelete(entry);
-  }
+
 
   async function removeEntry(entry: WorklogEntry) {
     try {

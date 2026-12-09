@@ -76,7 +76,6 @@ const api = {
   resumeModelInstallation: async () => api.getModelInstallation(),
   retryModelInstallation: async () => api.getModelInstallation(),
   listMailAccounts: async () => [],
-  connectMailDirectory: async () => ({ id: "acc", kind: "eml" as const, display_name: "本地邮件", address: null, server_host: null, server_port: null, created_at: "now", last_sync_at: null, last_sync_error: null }),
   connectMailImap: async () => ({ id: "acc", kind: "imap" as const, display_name: "邮箱", address: "a@b.c", server_host: "imap.b.c", server_port: 993, created_at: "now", last_sync_at: null, last_sync_error: null }),
   removeMailAccount: async () => undefined,
   syncMailAccount: async () => ({ account_id: "acc", created: 0, updated: 0, unchanged: 0, failed: 0 }),
@@ -254,8 +253,6 @@ describe("App", () => {
       "搜索",
       "AI 问答",
       "文件库",
-      "邮件",
-      "会议纪要",
       "文件工具箱",
       "收藏",
       "任务",
@@ -267,15 +264,15 @@ describe("App", () => {
   });
 
   it("inserts destinations added by an upgrade beside their default neighbors", () => {
-    // v1 曾把今日总览/会议纪要/文件工具箱追加到底部；升级后要挪回可见位置。
+    // v1 曾把今日总览/文件工具箱追加到底部；升级后要挪回可见位置。
     localStorage.removeItem("mkb.nav.order");
     localStorage.removeItem("mkb.nav.order.version");
     localStorage.setItem(
       "mkb.nav.order",
       JSON.stringify([
         "search", "ask", "worklog", "libraries", "compare", "excel",
-        "duplicates", "mail", "favorites", "tasks", "briefing", "vault", "extract",
-        "home", "meetings", "tools",
+        "duplicates", "favorites", "tasks", "vault", "extract",
+        "home", "tools",
       ]),
     );
     render(<App api={api} onPickDirectory={async () => null} onPickFiles={async () => []} />);
@@ -284,8 +281,7 @@ describe("App", () => {
       .getAllByRole("button")
       .map((button) => button.textContent ?? "");
     expect(labels.indexOf("今日总览")).toBe(0);
-    expect(labels.indexOf("会议纪要")).toBeGreaterThan(labels.indexOf("邮件"));
-    expect(labels.indexOf("文件工具箱")).toBeGreaterThan(labels.indexOf("会议纪要"));
+    expect(labels.indexOf("文件工具箱")).toBeGreaterThan(labels.indexOf("重复文件"));
     expect(labels.indexOf("文件工具箱")).toBeLessThan(labels.indexOf("收藏"));
     expect(localStorage.getItem("mkb.nav.order.version")).toBe("2");
   });
@@ -317,22 +313,22 @@ describe("App", () => {
     // 回归：工作日志角标口径是「今天」+「除了完成和取消的都算」——
     // 服务端 pending_worklogs 是今天非 done/cancelled 的任务数（历史
     // 日期的遗留未完成不算，实测全量口径把预期 2 显示成了 7），加上
-    // 今天未过点的定时提醒。邮件待办不计入：它有自己的入口角标。
+    // 今天未过点的定时提醒。
     const apiWithReminders = {
       ...api,
       getReminders: async () => ({
         items: [
           { id: "c1", kind: "custom" as const, kind_label: "自定义", title: "15:00 开会", detail: "定时提醒", time: "15:00", view: "settings" as const },
-          { id: "m1", kind: "mail" as const, kind_label: "邮件待办", title: "回复报价", detail: "待处理", time: "11:00", view: "mail" as const },
         ],
-        count: 2,
+        count: 1,
         // 服务端今天口径：1 条进行中的任务。
         pending_worklogs: 1,
       }),
     };
     render(<App api={apiWithReminders} onPickDirectory={async () => null} onPickFiles={async () => []} />);
 
-    const badge = await screen.findByRole("button", { name: /工作日志/ });
+    const navigation = screen.getByRole("navigation", { name: "主导航" });
+    const badge = await within(navigation).findByRole("button", { name: /工作日志/ });
     await waitFor(() =>
       expect(badge).toHaveTextContent("2"),
     );
@@ -594,8 +590,9 @@ describe("initialDestination", () => {
     const cases: Array<[string | null, string]> = [
       ["quick", "quick"],
       ["search", "search"],
-      ["mail", "mail"],
+      ["worklog", "worklog"],
       ["settings", "settings"],
+      ["mail", "home"],
       [null, "home"],
     ];
     for (const [view, expected] of cases) {

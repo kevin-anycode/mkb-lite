@@ -26,10 +26,10 @@ describe("HelpCenterPage", () => {
 
     const input = screen.getByLabelText("搜索帮助主题");
     await user.clear(input);
-    await user.type(input, "授权码");
+    await user.type(input, "保险箱");
 
     expect(screen.queryByRole("heading", { name: "快速上手", level: 2 })).not.toBeInTheDocument();
-    expect(screen.getByRole("heading", { name: "邮件", level: 2 })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "保险箱", level: 2 })).toBeInTheDocument();
   });
 
   it("shows an empty state when nothing matches", async () => {

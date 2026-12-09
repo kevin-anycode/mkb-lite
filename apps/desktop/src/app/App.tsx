@@ -1,17 +1,12 @@
 import {
   BookOpenText,
   Bot,
-  CalendarDays,
   CircleHelp,
-  Radio,
   CheckCircle2,
   Copy,
   FileDiff,
   FileSpreadsheet,
   FileText,
-  KeyRound,
-  Mail,
-  MessagesSquare,
   ScanText,
   Search,
   Settings,
@@ -28,7 +23,6 @@ import { captureShellActionId, pickFilesInBrowser, storedToken, uploadFilesForIm
 import type { NotificationFeed, SelectionSearchPoll, ShellAction,
   ShellIntegrationStatus,
   TaskNotification,
-  LicenseStatus,
 } from "../api/types";
 import { TaskToast } from "../components/TaskToast";
 import { notifyUser } from "../notify";
@@ -36,21 +30,15 @@ import { notifyUser } from "../notify";
 import type { LibraryApi } from "../features/libraries/LibraryPage";
 import type { CloudModelApi } from "../features/settings/CloudModelPanel";
 import type { HotkeyApi } from "../features/settings/HotkeyPanel";
-import type { PetApi } from "../features/settings/PetPanel";
 import type { ReminderApi } from "../features/settings/ReminderPanel";
 import { LibraryPage } from "../features/libraries/LibraryPage";
-import type { MailApi } from "../features/mail/MailPage";
-import { MailPage } from "../features/mail/MailPage";
 import type { AskApi } from "../features/ask/AskPage";
 import { AskPage } from "../features/ask/AskPage";
 import type { SearchApi } from "../features/search/SearchPage";
 import { QuickSearchPage } from "../features/search/QuickSearchPage";
 import { TextExtractPage, type TextExtractApi } from "../features/extract/TextExtractPage";
 import { SearchPage } from "../features/search/SearchPage";
-import { BriefingPage, type BriefingApi } from "../features/briefing/BriefingPage";
 import { SettingsPage } from "../features/settings/SettingsPage";
-import { LicenseGate } from "../features/settings/LicenseGate";
-import type { LicenseApi } from "../features/settings/LicensePanel";
 import type { StorageApi } from "../features/settings/StoragePanel";
 import type { ModelApi } from "../features/settings/LocalAiPanel";
 import type { TaskApi } from "../features/tasks/TaskCenterPage";
@@ -63,11 +51,7 @@ import { ComparePage, type CompareApi } from "../features/compare/ComparePage";
 import { ExcelQueryPage, type ExcelApi } from "../features/excel/ExcelQueryPage";
 import { DuplicatesPage, type DuplicateApi } from "../features/duplicates/DuplicatesPage";
 import { HelpCenterPage } from "../features/help/HelpCenterPage";
-import type { LanApi } from "../features/lan/LanPage";
-import { LanPage } from "../features/lan/LanPage";
-import { LanChatWindow } from "../features/lan/LanChatWindow";
 import { TodayPage, type TodayApi } from "../features/today/TodayPage";
-import { MeetingsPage, type MeetingsApi } from "../features/meetings/MeetingsPage";
 import { FileToolsPage, type FileToolsApi } from "../features/tools/FileToolsPage";
 import { HelpProvider } from "../features/help/helpContext";
 import { OnboardingPage } from "../onboarding/OnboardingPage";
@@ -81,13 +65,9 @@ const destinations = [
   { id: "compare", label: "文档对比", icon: FileDiff, tile: "#ff375f" },
   { id: "excel", label: "查表格", icon: FileSpreadsheet, tile: "#32ade6" },
   { id: "duplicates", label: "重复文件", icon: Copy, tile: "#64d2ff" },
-  { id: "mail", label: "邮件", icon: Mail, tile: "#05c8bf" },
-  { id: "lan", label: "局域网", icon: MessagesSquare, tile: "#0a84ff" },
-  { id: "meetings", label: "会议纪要", icon: CalendarDays, tile: "#ff9500" },
   { id: "tools", label: "文件工具箱", icon: Wrench, tile: "#5e5ce6" },
   { id: "favorites", label: "收藏", icon: Star, tile: "#ffb300" },
   { id: "vault", label: "保险箱", icon: ShieldCheck, tile: "#30d158" },
-  { id: "briefing", label: "每日简报", icon: Radio, tile: "#7c5cff" },
   { id: "extract", label: "文字提取", icon: ScanText, tile: "#ff6482" },
   { id: "tasks", label: "任务", icon: CheckCircle2, tile: "#34c759" },
   { id: "worklog", label: "工作日志", icon: FileText, tile: "#bf5af2" },
@@ -103,7 +83,7 @@ const NOTIFICATION_SEEN_KEY = "mkb.notifications.seen.v1";
 const NOTIFICATION_SEEN_LIMIT = 200;
 // v1 会把升级新增的入口追加到末尾；v2 一次性把它们挪回默认邻居旁边。
 const NAV_ORDER_VERSION = 2;
-const NAV_ORDER_ADDED_IN_V2 = ["home", "meetings", "tools"] as const;
+const NAV_ORDER_ADDED_IN_V2 = ["home", "tools"] as const;
 
 // 已提醒过的事件 id：null 表示本机还没有基线（首次启动只记录、不补弹历史通知）。
 function loadSeenNotifications(): Set<string> | null {
@@ -169,8 +149,6 @@ function loadNavOrder(): Destination[] {
 
 export interface SystemApi {
   pickLocalFolder(): Promise<string | null>;
-  /** 打开独立应用窗口（同托盘/宠物入口，浏览器 app 模式）。 */
-  openAppWindow?(view: string): Promise<void>;
 }
 
 /** 划词搜索轮询：3s 一次，兼作"窗口还开着"的心跳（服务端 >10s 无心跳视为未开窗）。 */
@@ -178,7 +156,7 @@ export interface SelectionApi {
   pollSelectionSearch?(): Promise<SelectionSearchPoll>;
 }
 
-/** 导航信号轮询：宠物/托盘点击 → 已开的主窗口切到对应页（seq_id 去重）。 */
+/** 导航信号轮询：托盘/快捷方式 → 已开的主窗口切到对应页（seq_id 去重）。 */
 export interface NavigationApi {
   pollWindowNavigation?(): Promise<{
     seq_id: number;
@@ -205,69 +183,28 @@ export interface TaskNotificationApi {
 }
 
 interface AppProps {
-  api: LibraryApi & TaskApi & SearchApi & AskApi & ModelApi & CloudModelApi & MailApi & LanApi & SystemApi & StorageApi & FavoritesApi & WebClipsApi & VaultApi & WorklogApi & CompareApi & ExcelApi & DuplicateApi & SelectionApi & HotkeyApi & PetApi & ReminderApi & ShellActionsApi & ShellIntegrationApi & BriefingApi & TextExtractApi & TodayApi & MeetingsApi & FileToolsApi & TaskNotificationApi & LicenseApi & NavigationApi;
+  api: LibraryApi & TaskApi & SearchApi & AskApi & ModelApi & CloudModelApi & SystemApi & StorageApi & FavoritesApi & WebClipsApi & VaultApi & WorklogApi & CompareApi & ExcelApi & DuplicateApi & SelectionApi & HotkeyApi & ReminderApi & ShellActionsApi & ShellIntegrationApi & TextExtractApi & TodayApi & FileToolsApi & TaskNotificationApi & NavigationApi;
   onPickFiles?: () => Promise<string[]>;
   onPickDirectory?: () => Promise<string | null>;
   startService?: () => Promise<void>;
 }
 
-/** 深链：?view= 决定自动开窗落在哪个页面（划词 search / 快速搜索 quick / 托盘设置 settings）。 */
-export function initialDestination(): Destination | "quick" | "chat" {
+/** 深链：?view= 决定自动开窗落在哪个页面（快速搜索 quick / 搜索 search / 设置 settings）。 */
+export function initialDestination(): Destination | "quick" {
   const view = new URLSearchParams(window.location.search).get("view");
   if (view === "quick") return "quick";
-  if (view === "chat") return "chat";
   if (view === "search") return "search";
-  if (view === "mail") return "mail";
-  if (view === "lan") return "lan";
   if (view === "settings") return "settings";
   if (view === "worklog") return "worklog";
   return "home";
 }
 
-/** 侧边栏品牌标：跟随当前桌面宠物换图标（/v1/pet/icon，2026-11-10 用户定规）。
-
- 加载失败回退内置 brand-icon.png；PetPanel 换宠物后派发
- `mkb:pet-changed`，这里监听到重新拉取。
- */
-function BrandMark({ api }: { api: AppProps["api"] }) {
-  const [src, setSrc] = useState<string | null>(null);
-  useEffect(() => {
-    let revoked: string | null = null;
-    let alive = true;
-    async function load() {
-      const url = (await api.petIconUrl?.()) ?? null;
-      if (!alive) {
-        if (url) URL.revokeObjectURL(url);
-        return;
-      }
-      if (revoked) URL.revokeObjectURL(revoked);
-      revoked = url;
-      setSrc(url);
-      // 浏览器标签页 favicon 同步换（原生壳的窗口/任务栏图标由 PetIcons 换）
-      if (url) {
-        for (const link of document.querySelectorAll<HTMLLinkElement>(
-          'link[rel="icon"], link[rel="apple-touch-icon"]',
-        )) {
-          link.href = url;
-        }
-      }
-    }
-    void load();
-    // 另一扇窗换宠物时本窗不会收到广播事件，回到前台再拉一次
-    const onFocus = () => void load();
-    window.addEventListener("mkb:pet-changed", load);
-    window.addEventListener("focus", onFocus);
-    return () => {
-      alive = false;
-      window.removeEventListener("mkb:pet-changed", load);
-      window.removeEventListener("focus", onFocus);
-      if (revoked) URL.revokeObjectURL(revoked);
-    };
-  }, []);
+/** 侧边栏品牌标：静态图标，缺失时由浏览器回退到默认占位。 */
+function BrandMark() {
   return (
     <img
       className="brand-mark"
-      src={src ?? "/brand-icon.png"}
+      src="/brand-icon.png"
       alt=""
       aria-hidden="true"
       width={34}
@@ -280,22 +217,14 @@ export function App({ api, onPickFiles, onPickDirectory, startService }: AppProp
   const [onboardingComplete, setOnboardingComplete] = useState(
     () => localStorage.getItem("mkb.onboarding.complete") === "true",
   );
-  const [active, setActive] = useState<Destination | "quick" | "help" | "chat">(initialDestination);
+  const [active, setActive] = useState<Destination | "quick" | "help">(initialDestination);
   // 帮助中心深链主题：由问号提示「查看帮助」写入，切页时随 HelpCenterPage 消费。
   const [helpTopic, setHelpTopic] = useState<string | undefined>(undefined);
   const [requestedConversationId, setRequestedConversationId] = useState<string | undefined>();
   const [serviceState, setServiceState] = useState(startService ? "本机服务准备中" : "本机服务已就绪");
-  // 左侧「邮件」入口的角标：需要我处理的待办数（逾期 + 今天 + 待确认）。
-  const [mailBadge, setMailBadge] = useState(0);
-  // 左侧「局域网」入口的角标：未读消息 + 等待确认的高风险文件。
-  const [lanBadge, setLanBadge] = useState(0);
   // 左侧「工作日志」入口的角标：今天的待办任务（计划中/进行中）+ 未过点的
   // 定时提醒，口径与工作日志页「任务」「定时提醒」两个板块一致。
   const [worklogBadge, setWorklogBadge] = useState(0);
-  // 深链 ?view=lan&message=<id>：宠物/托盘点消息时定位到该条。
-  const [lanMessageId] = useState(
-    () => new URLSearchParams(window.location.search).get("message") ?? undefined,
-  );
   // 划词搜索：新 seq_id 恰好触发一次搜索页跳转；同 seq_id 不重复。
   const lastSelectionSeqRef = useRef<number>(0);
   const [selectionQuery, setSelectionQuery] = useState<string | undefined>();
@@ -306,7 +235,6 @@ export function App({ api, onPickFiles, onPickDirectory, startService }: AppProp
   // 只用 state 会因为在 dragstart→dragover 之间还没重渲染，导致 drop 不触发。
   const [navOrder, setNavOrder] = useState<Destination[]>(loadNavOrder);
   const [navDragIndex, setNavDragIndex] = useState<number | null>(null);
-  const [navDropIndex, setNavDropIndex] = useState<number | null>(null);
   const navDragIndexRef = useRef<number | null>(null);
   const navItemRefs = useRef<Map<string, HTMLButtonElement>>(new Map());
   const navPointerDragRef = useRef<{ id: string; startY: number; active: boolean } | null>(null);
@@ -316,63 +244,6 @@ export function App({ api, onPickFiles, onPickDirectory, startService }: AppProp
   // 后台任务通知：导入 / 扫描 / 模型安装统一走一条时间线，右下角最多同时显示 3 条。
   const [taskToasts, setTaskToasts] = useState<TaskNotification[]>([]);
   const [scanOpenSignal, setScanOpenSignal] = useState(0);
-  // 授权状态：只用于界面门禁，服务端仍会独立校验，改前端绕不过去。
-  const [license, setLicense] = useState<LicenseStatus | null>(null);
-
-  const loadLicense = useCallback(async () => {
-    if (!api.getLicense) return;
-    try {
-      setLicense(await api.getLicense());
-    } catch {
-      // 读不到授权状态时按「全部可用」处理，避免老服务或临时故障把功能锁死。
-    }
-  }, [api]);
-
-  const hasFeature = useCallback(
-    (feature: string) => license === null || license.features.includes(feature),
-    [license],
-  );
-
-  /** 打开独立应用窗口：优先走后端同一套开窗脚本，失败/超时后退化为当前窗口。 */
-  const openAppWindow = useCallback(
-    (view: string) => {
-      const params = new URLSearchParams(window.location.search);
-      params.set("view", view);
-      params.delete("message");
-      const url = `${window.location.pathname}?${params.toString()}`;
-      // 后端开窗失败、或 6 秒还没返回（脚本卡住/被杀软拦截）时，直接在
-      // 当前窗口打开聊天，保证「点了有反应」，而不是静默失败。
-      const fallback = () => window.location.assign(url);
-      if (!api.openAppWindow) {
-        fallback();
-        return;
-      }
-      let settled = false;
-      const timer = window.setTimeout(() => {
-        if (settled) return;
-        settled = true;
-        fallback();
-      }, 6000);
-      api
-        .openAppWindow(view)
-        .then(() => {
-          settled = true;
-          window.clearTimeout(timer);
-        })
-        .catch(() => {
-          if (settled) return;
-          settled = true;
-          window.clearTimeout(timer);
-          fallback();
-        });
-    },
-    [api],
-  );
-
-  useEffect(() => {
-    void loadLicense();
-  }, [loadLicense]);
-
   // 切页时：把当前导航项滚进可视区（菜单可滚动后仍能看见选中项），并把主内容滚回顶部。
   useEffect(() => {
     const current = navRef.current?.querySelector<HTMLElement>('[data-active="true"]');
@@ -488,7 +359,6 @@ export function App({ api, onPickFiles, onPickDirectory, startService }: AppProp
       // 拖动结束后的那次 click 不要再切页面
       suppressNavClickRef.current = true;
       setNavDragIndex(null);
-      setNavDropIndex(null);
       try {
         event.currentTarget.releasePointerCapture?.(event.pointerId);
       } catch {
@@ -516,47 +386,6 @@ export function App({ api, onPickFiles, onPickDirectory, startService }: AppProp
 
   // 右键搜索深链：?shell=<id> 启动时一次性捕获（replaceState 已清地址栏）。
   const shellActionIdRef = useRef<string | null | undefined>(undefined);
-
-  useEffect(() => {
-    let active = true;
-    const load = async () => {
-      try {
-        const buckets = await api.getMailTodoBuckets();
-        if (!active) return;
-        setMailBadge(
-          buckets.overdue.length + buckets.today.length + buckets.needs_review.length,
-        );
-      } catch {
-        // 邮件服务不可用时不显示角标，不打扰其他页面。
-        if (active) setMailBadge(0);
-      }
-    };
-    void load();
-    const timer = window.setInterval(() => void load(), 60_000);
-    return () => {
-      active = false;
-      window.clearInterval(timer);
-    };
-  }, [api]);
-
-  // 局域网角标：20s 轮询一次，和邮件角标一样不打扰其他页面。
-  useEffect(() => {
-    let active = true;
-    const load = async () => {
-      try {
-        const status = await api.getLanStatus();
-        if (active) setLanBadge(status.unread + status.waiting_confirm);
-      } catch {
-        if (active) setLanBadge(0);
-      }
-    };
-    void load();
-    const timer = window.setInterval(() => void load(), 20_000);
-    return () => {
-      active = false;
-      window.clearInterval(timer);
-    };
-  }, [api]);
 
   // 工作日志角标：今天的任务（非 done/cancelled，服务端 pending_worklogs）
   // + 今天未过点的定时提醒。必须用 api.getReminders?.() 的方法调用形式：
@@ -621,19 +450,16 @@ export function App({ api, onPickFiles, onPickDirectory, startService }: AppProp
     };
   }, [api]);
 
-  // 导航信号：宠物/托盘点击（/v1/window/open）时后端记下目标页；主窗口已
-  // 开着时 mkb-open-window.ps1 只会聚焦旧窗口、丢弃 view，已开的窗口靠
-  // 这里切页。chat/quick 是独立窗口专用视图，后端不会为它们发信号。
-  // 独立窗口本身也不消费信号：聊天窗启动时 lastNavigationSeqRef=0，会把
-  // 后端残留的旧信号（如上次点待办留下的 mail）当成新指令，setActive 把
-  // chat 覆盖成主窗口壳——「点消息弹出的是主窗口」（2026-11-18 用户实测）。
-  const initialViewRef = useRef<Destination | "quick" | "chat">(initialDestination());
+  // 导航信号：托盘/快捷方式打开（/v1/window/open）时后端记下目标页；主窗口
+  // 已开着时只会聚焦旧窗口、丢弃 view，已开的窗口靠这里切页。
+  // quick 是独立窗口专用视图，不消费导航信号。
+  const initialViewRef = useRef<Destination | "quick">(initialDestination());
   const lastNavigationSeqRef = useRef(
-    initialViewRef.current === "chat" || initialViewRef.current === "quick" ? -1 : 0,
+    initialViewRef.current === "quick" ? -1 : 0,
   );
   useEffect(() => {
     if (!api.pollWindowNavigation) return;
-    if (lastNavigationSeqRef.current < 0) return; // 独立窗口（chat/quick）不消费
+    if (lastNavigationSeqRef.current < 0) return; // 独立窗口（quick）不消费
     let cancelled = false;
     const poll = async () => {
       try {
@@ -645,8 +471,6 @@ export function App({ api, onPickFiles, onPickDirectory, startService }: AppProp
           if (
             view === "home" ||
             view === "search" ||
-            view === "mail" ||
-            view === "lan" ||
             view === "settings" ||
             view === "worklog"
           ) {
@@ -787,9 +611,8 @@ export function App({ api, onPickFiles, onPickDirectory, startService }: AppProp
   }, [api]);
 
   // 快速搜索小窗（Alt+Q / 托盘唤起）：独立无边框视图，不渲染应用壳。
-  // 独立聊天窗口同理：新机引导未完成时也要能直接打开（数据目录全新、
-  // localStorage 为空，聊天窗不该被引导页挡住）。
-  if (!onboardingComplete && active !== "quick" && active !== "chat") {
+  // 新机引导未完成时也要能直接打开（数据目录全新、localStorage 为空）。
+  if (!onboardingComplete && active !== "quick") {
     return (
       <HelpProvider value={{ openHelp }}>
         <OnboardingPage
@@ -816,24 +639,12 @@ export function App({ api, onPickFiles, onPickDirectory, startService }: AppProp
     return <QuickSearchPage api={api} />;
   }
 
-  // 独立聊天窗口：不渲染侧栏与应用壳，整个视口就是聊天界面。
-  if (active === "chat") {
-    return (
-      <LanChatWindow
-        api={api}
-        onOpenWindow={openAppWindow}
-        onPickFiles={pickFiles}
-        onReveal={(path) => void api.revealInExplorer(path)}
-      />
-    );
-  }
-
   return (
     <HelpProvider value={{ openHelp }}>
       <div className="app-shell">
         <aside className="sidebar">
           <div className="brand" aria-label="MKB 本地AI文件助手">
-            <BrandMark api={api} />
+            <BrandMark />
             <span className="brand-text">
               <span className="brand-name">MKB</span>
               <span className="brand-subtitle">本地AI文件助手</span>
@@ -869,16 +680,6 @@ export function App({ api, onPickFiles, onPickDirectory, startService }: AppProp
                   <Icon size={16} strokeWidth={2.1} />
                 </span>
                 <span>{label}</span>
-                {id === "mail" && mailBadge > 0 && (
-                  <span aria-label={`${mailBadge} 项待办`} className="nav-badge">
-                    {mailBadge > 99 ? "99+" : mailBadge}
-                  </span>
-                )}
-                {id === "lan" && lanBadge > 0 && (
-                  <span aria-label={`${lanBadge} 条局域网消息`} className="nav-badge">
-                    {lanBadge > 99 ? "99+" : lanBadge}
-                  </span>
-                )}
                 {id === "worklog" && worklogBadge > 0 && (
                   <span aria-label={`${worklogBadge} 项工作待办与提醒`} className="nav-badge">
                     {worklogBadge > 99 ? "99+" : worklogBadge}
@@ -887,22 +688,6 @@ export function App({ api, onPickFiles, onPickDirectory, startService }: AppProp
               </button>
             ))}
           </nav>
-          {/* 试用/升级提示固定在导航滚动区外面：导航滚到底也一直能看到。 */}
-          {license && !license.paid && (
-            <button
-              className="license-chip"
-              data-edition={license.edition}
-              onClick={() => setActive("settings")}
-              type="button"
-            >
-              <KeyRound aria-hidden="true" size={14} />
-              <span>
-                {license.edition === "trial"
-                  ? `试用还剩 ${license.trial_days_left ?? 0} 天`
-                  : "免费版 · 升级专业版"}
-              </span>
-            </button>
-          )}
           {/* 帮助与设置固定沉底、同一行（帮助在左、设置在右）：不参与拖拽排序，也不写入导航顺序。 */}
           <div className="sidebar-footer">
             <button
@@ -930,7 +715,7 @@ export function App({ api, onPickFiles, onPickDirectory, startService }: AppProp
           </div>
         </aside>
         <main className="workspace" ref={workspaceRef}>
-          {active === "home" ? <TodayPage api={api} onNavigate={(destination) => setActive(destination)} /> : active === "meetings" ? (hasFeature("meetings") ? <MeetingsPage api={api} /> : <LicenseGate feature="meetings" onOpenSettings={() => setActive("settings")} />) : active === "tools" ? <FileToolsPage api={api} onPickFiles={pickFiles} /> : active === "search" ? <SearchPage api={api} initialQuery={selectionQuery} notice={selectionNotice || hotkeyNotice} onInitialQueryConsumed={() => setSelectionQuery(undefined)} /> : active === "briefing" ? (hasFeature("briefing") ? <BriefingPage api={api} /> : <LicenseGate feature="briefing" onOpenSettings={() => setActive("settings")} />) : active === "extract" ? <TextExtractPage api={api} onPickFiles={pickFiles} /> : active === "ask" ? <AskPage api={api} openConversationId={requestedConversationId} /> : active === "libraries" ? <LibraryPage api={api} onOpenTasks={() => setActive("tasks")} onPickDirectory={pickDirectory} onPickFiles={pickFiles} onUploadFiles={uploadFiles} openScanSignal={scanOpenSignal} /> : active === "compare" ? <ComparePage api={api} /> : active === "excel" ? <ExcelQueryPage api={api} /> : active === "duplicates" ? <DuplicatesPage api={api} /> : active === "mail" ? (hasFeature("mail") ? <MailPage api={api} onPickDirectory={pickDirectory} /> : <LicenseGate feature="mail" onOpenSettings={() => setActive("settings")} />) : active === "lan" ? (hasFeature("lan") ? <LanPage api={api} initialMessageId={lanMessageId} onOpenChat={() => openAppWindow("chat")} onPickFiles={pickFiles} onPickFolder={pickDirectory} onReveal={(path) => void api.revealInExplorer(path)} /> : <LicenseGate feature="lan" onOpenSettings={() => setActive("settings")} />) : active === "favorites" ? <FavoritesPage api={api} onOpenAnswer={(id) => { setRequestedConversationId(id); setActive("ask"); }} /> : active === "vault" ? <VaultPage api={api} /> : active === "tasks" ? <TaskCenterPage api={api} /> : active === "worklog" ? <WorkLogPage api={api} reminderApi={api} /> : active === "settings" ? <SettingsPage api={api} cloudApi={api} storageApi={api} hotkeyApi={api} petApi={api} shellApi={api} licenseApi={api} onLicenseChange={setLicense} onPickFolder={pickDirectory} serviceState={serviceState} /> : active === "help" ? <HelpCenterPage initialTopic={helpTopic} /> : <>
+          {active === "home" ? <TodayPage api={api} onNavigate={(destination) => setActive(destination)} /> : active === "tools" ? <FileToolsPage api={api} onPickFiles={pickFiles} /> : active === "search" ? <SearchPage api={api} initialQuery={selectionQuery} notice={selectionNotice || hotkeyNotice} onInitialQueryConsumed={() => setSelectionQuery(undefined)} /> : active === "extract" ? <TextExtractPage api={api} onPickFiles={pickFiles} /> : active === "ask" ? <AskPage api={api} openConversationId={requestedConversationId} /> : active === "libraries" ? <LibraryPage api={api} onOpenTasks={() => setActive("tasks")} onPickDirectory={pickDirectory} onPickFiles={pickFiles} onUploadFiles={uploadFiles} openScanSignal={scanOpenSignal} /> : active === "compare" ? <ComparePage api={api} /> : active === "excel" ? <ExcelQueryPage api={api} /> : active === "duplicates" ? <DuplicatesPage api={api} /> : active === "favorites" ? <FavoritesPage api={api} onOpenAnswer={(id) => { setRequestedConversationId(id); setActive("ask"); }} /> : active === "vault" ? <VaultPage api={api} /> : active === "tasks" ? <TaskCenterPage api={api} /> : active === "worklog" ? <WorkLogPage api={api} reminderApi={api} /> : active === "settings" ? <SettingsPage api={api} cloudApi={api} storageApi={api} hotkeyApi={api} shellApi={api} onPickFolder={pickDirectory} serviceState={serviceState} /> : active === "help" ? <HelpCenterPage initialTopic={helpTopic} /> : <>
             <header className="workspace-header">
               <div><p className="eyebrow">本地AI文件助手</p><h1>{destinations.find((item) => item.id === active)?.label}</h1></div>
               <span className="status-pill">{serviceState}</span>

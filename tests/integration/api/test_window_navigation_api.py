@@ -38,7 +38,7 @@ def test_navigation_requires_authorization() -> None:
 
 
 def test_window_open_emits_navigation_signal(monkeypatch) -> None:
-    """open 前记信号；独立窗口专用视图（chat/quick）不发信号。
+    """open 前记信号；独立窗口专用视图（quick）不发信号。
 
     open_app_window 内部延迟 import open_window，patch 源模块属性即可拦截
     （否则测试会真的去 subprocess 开浏览器窗口）。
@@ -48,7 +48,7 @@ def test_window_open_emits_navigation_signal(monkeypatch) -> None:
     def fake_open_window(view: str) -> None:
         opened.append(view)
 
-    monkeypatch.setattr("mkb_core.runtime.tray_win32.open_window", fake_open_window)
+    monkeypatch.setattr("mkb_core.runtime.window_open.open_window", fake_open_window)
 
     navigation = NavigationSignalService()
     client = _client(navigation)

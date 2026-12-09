@@ -69,8 +69,7 @@ from mkb_core.storage.credentials import (
 
 _LOGGER = logging.getLogger(__name__)
 
-# 环境变量：C# 原生壳（MKB.exe）拉起服务时注入。置位后托盘/宠物/热键的
-# Win32 窗口循环不再启动（由壳负责），open_window 走壳的回环 IPC。
+# 环境变量：原生壳拉起服务时注入，表示窗口/托盘由壳负责。
 _NATIVE_SHELL_ENV = "MKB_NATIVE_SHELL"
 
 
@@ -459,14 +458,13 @@ class ServiceHost:
             )
             # 保险箱：加密文件柜（独立于 uploads，不随存储位置迁移）。主密钥仅
             # 解锁后驻留内存，空闲 15 分钟自动上锁；同步服务，无后台线程。
-            # 注意变量名避开上方邮件凭据库的 `vault: CredentialVault`。
             vault_service = VaultService(
                 database, config.paths.database.parent / "vault"
             )
             # 划词搜索：内存记录（无迁移）+ hotkey.json 配置 + 常驻热键线程
             # （RegisterHotKey 消息泵，进启停序列；Win32 面仅 Windows 可用）。
             selection_search = SelectionSearchService()
-            # 宠物/托盘点击 → 已开主窗口切页的导航信号（纯内存，同划词搜索）。
+            # 托盘/快捷键打开 → 已开主窗口切页的导航信号（纯内存，同划词搜索）。
             window_navigation = NavigationSignalService()
             hotkey_settings = HotkeySettingsService(
                 config.paths.database.parent / "config" / "hotkey.json"
@@ -595,7 +593,7 @@ class ServiceHost:
                     access_log=False,
                 )
             )
-            # 托盘/宠物菜单的「退出 MKB」→ uvicorn 优雅收尾（会走下面的 finally）。
+            # 托盘的「退出 MKB」→ uvicorn 优雅收尾（会走下面的 finally）。
             quit_callbacks.append(lambda: setattr(server, "should_exit", True))
             quit_callbacks.append(_force_exit_timer)
             import_worker_loop = ImportWorkerLoop(

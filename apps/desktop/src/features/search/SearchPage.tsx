@@ -156,7 +156,6 @@ export function SearchPage({
       }
     }, LOCAL_DEBOUNCE_MS);
     return () => window.clearTimeout(timer);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [query]);
 
   // 划词搜索 / 右键搜索等入口带进来的自动查询：等文件库加载完（有可搜范围）
@@ -165,7 +164,6 @@ export function SearchPage({
     if (!initialQuery || selectedIds.length === 0) return;
     void runSearch(initialQuery);
     onInitialQueryConsumed?.();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [initialQuery, selectedIds.length]);
 
   function saveHistory(term: string) {

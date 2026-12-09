@@ -3,7 +3,7 @@
 from fastapi.testclient import TestClient
 
 from mkb_core.api.app import ApiServices, create_app
-from mkb_core.service.reminders import ReminderItem
+from mkb_core.service.reminders import ReminderHistoryItem, ReminderItem
 
 
 class FakeReminders:
@@ -13,9 +13,7 @@ class FakeReminders:
     def items(self) -> list[ReminderItem]:
         return list(self.entries)
 
-    def history(self, query: str | None = None, limit: int = 100) -> list["ReminderHistoryItem"]:
-        from mkb_core.service.reminders import ReminderHistoryItem
-
+    def history(self, query: str | None = None, limit: int = 100) -> list[ReminderHistoryItem]:
         items = [
             ReminderHistoryItem(
                 id="reminder-1", date="2026-11-04", time="15:00", text="开会", fired=True

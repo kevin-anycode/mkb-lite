@@ -16,7 +16,7 @@ function defaultTime(): string {
   return `${String(now.getHours()).padStart(2, "0")}:${String(now.getMinutes()).padStart(2, "0")}`;
 }
 
-/** 设置页里的待办提醒：今天的工作日志 + 邮件待办自动汇总，另可加一条定时提醒。 */
+/** 设置页里的待办提醒：今天的工作日志自动汇总，另可加一条定时提醒。 */
 export function ReminderPanel({ api }: { api: ReminderApi }) {
   const [list, setList] = useState<ReminderList | null>(null);
   const [time, setTime] = useState(defaultTime);
@@ -51,7 +51,7 @@ export function ReminderPanel({ api }: { api: ReminderApi }) {
     try {
       await api.addReminder({ time, text: content });
       setText("");
-      setNotice(`已添加：${time} 提醒你「${content}」。到点桌面宠物会转身晃头，并弹出这条提醒。`);
+      setNotice(`已添加：${time} 提醒你「${content}」。到点会排在今日总览最上面。`);
       await load();
     } catch (addError) {
       setError(
@@ -85,18 +85,17 @@ export function ReminderPanel({ api }: { api: ReminderApi }) {
   const items = list?.items ?? [];
   const custom = items.filter((item) => item.kind === "custom");
   const worklogCount = items.filter((item) => item.kind === "worklog").length;
-  const mailCount = items.filter((item) => item.kind === "mail").length;
 
   return <section className="settings-section" aria-label="待办提醒">
     <div className="settings-heading"><BellRing aria-hidden="true" /><div>
       <h2>待办提醒</h2>
-      <p>今天的工作日志和邮件待办会自动出现在托盘与桌面宠物头顶：有待办时托盘图标闪烁，鼠标放上去能看到列表；宠物跳跃时也会改成显示待办卡，点某一条直接打开对应页面。也可以在这里加一条到点提醒。</p>
+      <p>今天的工作日志待办会出现在今日总览里，也可以在这里加一条到点提醒。</p>
     </div></div>
     {error && <p className="inline-message error-message" role="alert">{error}</p>}
     {notice && <p className="inline-message success-message" role="status">{notice}</p>}
     <div className="reminder-summary" aria-label="当前提醒">
       <span><strong>{items.length}</strong> 条待办</span>
-      <small>工作日志 {worklogCount} · 邮件 {mailCount} · 定时 {custom.length}</small>
+      <small>工作日志 {worklogCount} · 定时 {custom.length}</small>
     </div>
     <fieldset className="setting-field reminder-form">
       <legend>新增定时提醒</legend>
@@ -119,7 +118,7 @@ export function ReminderPanel({ api }: { api: ReminderApi }) {
               void add();
             }
           }}
-          placeholder="例如：开会 / 回复客户邮件 / 交周报"
+          placeholder="例如：开会 / 交周报 / 回复客户"
           type="text"
           value={text}
         />

@@ -164,7 +164,6 @@ describe("ExcelQueryPage", () => {
   });
 
   it("lists past queries in the history panel", async () => {
-    const user = userEvent.setup();
     render(
       <ExcelQueryPage
         api={buildApi({

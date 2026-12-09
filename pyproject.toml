@@ -71,6 +71,8 @@ allowed-confusables = ["，", "；", "：", "？", "！", "～", "（", "）", "
 [tool.ruff.lint.per-file-ignores]
 # cli.py 先打一行启动痕迹再 import 重依赖（服务卡在 import / 解包时也要有迹可循）。
 "src/mkb_core/cli.py" = ["E402"]
+# 测试里有大量单行 JSON / 语料字面量，长行不强制换行。
+"tests/**" = ["E501"]
 
 [tool.mypy]
 python_version = "3.12"

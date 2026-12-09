@@ -244,7 +244,7 @@ export function CloudModelPanel({ api }: { api: CloudModelApi }) {
             setEnabled(next);
             void save(next);
           }} type="checkbox" />
-          <span><strong>优先使用云端模型回答</strong><small>{status?.configured ? "勾选立即生效：AI 问答走云端（通常 2–6 秒）；云端不可用时自动回落本机。仅「AI 问答」使用云端，邮件分析始终在本机完成。" : "先保存服务商、模型名和 API Key 后，即可勾选启用。"}</small></span>
+          <span><strong>优先使用云端模型回答</strong><small>{status?.configured ? "勾选立即生效：AI 问答走云端（通常 2–6 秒）；云端不可用时自动回落本机。仅「AI 问答」使用云端，其余功能仍在本机完成。" : "先保存服务商、模型名和 API Key 后，即可勾选启用。"}</small></span>
         </label>
 
         <p className="cloud-privacy">隐私提示：启用后，你在「AI 问答」中的问题和检索到的资料片段会发送给你选择的服务商。不启用时，一切数据仍然不出本机。</p>

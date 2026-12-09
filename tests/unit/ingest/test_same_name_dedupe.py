@@ -1,11 +1,9 @@
-import json
 from pathlib import Path
 
 import pytest
 
 from mkb_core.embedding.hash import HashEmbeddingProvider
 from mkb_core.ingest.pipeline import IngestPipeline
-from mkb_core.parsing.registry import ParserRegistry
 from mkb_core.storage.sqlite_store import SqliteStore
 
 

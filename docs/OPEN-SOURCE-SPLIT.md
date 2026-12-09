@@ -1,15 +1,13 @@
-# 开源拆分说明（进行中）
+# 开源拆分说明
 
 本仓库是从私有完整版拆出的**免费功能开源分支**，基线是完整版提交 `e65b0a1`。
-目标是只公开免费链路，商业模块（邮件、会议纪要、每日简报、局域网、桌面宠物、
-授权与商店）保持闭源。
+只公开免费链路，商业模块（邮件、会议纪要、每日简报、局域网、桌面宠物、授权与商店）
+保持闭源。
 
-> **状态：阶段一完成，阶段二未开始。**
-> 后端已经是"只有免费功能"的状态；前端界面还没拆，因此**当前仓库不适合公开**。
+> **状态：拆分完成。** 前后端都只包含免费功能，`pnpm typecheck` / `eslint` /
+> `vitest` 与 `ruff` / `pytest` 均通过（详见文末验证结果）。
 
-## 已完成的剥离（后端 / 工程侧）
-
-删除的目录与文件：
+## 删除的目录与文件
 
 | 路径 | 原用途 |
 | --- | --- |
@@ -22,14 +20,20 @@
 | `apps/store/` | 授权商店（FastAPI + 前端 + 数据库） |
 | `apps/desktop-win/` | WinUI 3 原生壳（托盘、宠物、提醒卡、聊天窗） |
 | `apps/desktop/src-tauri/` | Tauri 打包壳与内置服务/模型打包 |
+| `apps/desktop/src/features/{mail,lan,briefing,meetings}/` | 付费模块前端页面 |
+| `apps/desktop/src/features/settings/{LicenseGate,LicensePanel,PurchaseCard,purchaseInfo,PetPanel}.*` | 授权、购买、宠物设置 |
 | `scripts/license_*`、`scripts/run_store.ps1`、`scripts/build_pet_*`、`scripts/pet_frame_probe.py` | 授权工具、宠物素材工具 |
-| `scripts/{deploy_local,build_full_installer,build_windows_service,build_mac_*,shell-*,mkb-launcher,mkb-open-window,mkb-shell,uninstall,check_shell_menu,run-validation}.ps1` | 商业版的构建与安装链路 |
-| `docs/{licensing,store-operations,release-checklist}.md` | 定价、收款、发版运营文档 |
+| `scripts/{deploy_local,build_full_installer,build_windows_service,build_mac_*,shell-*,mkb-launcher,mkb-open-window,mkb-shell,uninstall,check_shell_menu,run-validation}.*` | 商业版的构建与安装链路 |
+| `docs/{licensing,store-operations,release-checklist}.md`、付费模块设计与验收文档 | 定价、收款、发版运营资料 |
+| `assets/readme/`、`docs/design/brand/`、宠物造型原型 | 带宠物的营销素材与品牌美术 |
 
-代码层面的改动：
+## 代码改动
+
+后端：
 
 - `src/mkb_core/api/app.py`：删除授权/邮件/会议/简报/局域网/宠物的路由与请求模型；
-  去掉 `licensing_gate` 中间件、免费版每日配额与多文件库上限检查。
+  去掉 `licensing_gate` 中间件、免费版每日配额与多文件库上限检查；
+  删除 `/v1/pet` favicon 分支，favicon 直接用前端自带图标。
 - `src/mkb_core/runtime/service_host.py`：只构建免费服务；删除邮件后台同步/分析线程、
   局域网启动、简报调度、宠物状态、授权与商店服务；退出信号保留。
 - `src/mkb_core/storage/credentials.py`（新增）：把原来放在 `mail.credentials` 的
@@ -37,66 +41,46 @@
 - `src/mkb_core/service/reminders.py`：移除"邮件待办"聚合（原依赖 `mail.todos`），
   只保留工作日志与自定义提醒。
 
-验证结果：`ruff check src/mkb_core` 通过，`pytest tests/unit` 344 条全过
-（本机环境跑 `mypy` 会因缺少 cryptography/watchdog 类型存根报错，完整版仓库同样如此，
-换正常环境或补依赖后应通过）。
+前端：
 
-前端未改动，`pnpm typecheck` 通过；`pnpm test` 187 条中 1 条失败
-（`App.test.tsx` 的 `createKnowledgeBase("我的资料","spruce")` 断言，完整版仓库 HEAD 上同样失败，
-属既有问题）；`eslint` 有 9 处既有报错（未使用变量、`react-hooks` 规则未定义）。
+- `App.tsx`：主导航只保留免费入口；删除邮件/局域网/会议/简报路由、授权胶囊、
+  `LicenseGate`、邮件与局域网角标轮询、独立聊天窗与 `?view=chat` 深链；
+  品牌标改为静态图标。
+- `TodayPage.tsx`：版式重做为「待办提醒 + 最近文件 + 收藏 + AI 已准备」，
+  去掉邮件/会议卡片与统计。
+- `SettingsPage.tsx`：删除授权与宠物区块。
+- `api/client.ts` / `api/types.ts`：删除 `mail/lan/meeting/briefing/pet/license`
+  相关的 59 个 API 方法与 45 个类型（含 `petIconUrl`、LAN 头像等辅助方法）。
+- `helpContent.ts`：删除付费模块帮助条目（邮件、局域网、会议纪要、每日简报、
+  宠物、授权），并改写今日总览/提醒/隐私等文案。
+- `ReminderPanel.tsx`、`CloudModelPanel.tsx` 等：去掉"邮件待办/桌面宠物/邮件分析"
+  等已不存在的说明。
+- `eslint.config.js`：补充 `argsIgnorePattern`，用于测试桩里有意的下划线参数。
 
-另有两处遗留需在阶段二一并处理：
+接口快照：`docs/api/openapi-v1.json` 用 `scripts/export_openapi.py` 从 lite 应用
+重新生成（114 个路径，无付费接口），`apps/desktop/src/api/openapi.ts` 同步刷新。
 
-- `docs/api/openapi-v1.json` 仍包含付费接口定义，前端拆分完成后用脚本重新生成；
-- `apps/desktop/src/features/settings/PurchaseCard.tsx`、`purchaseInfo.ts` 等购买/授权 UI
-  仍在（字段为空），随前端拆分一起删除。
+## 验证结果
 
-## 待完成：前端剥离（阶段二）
+后端：
 
-需要改的文件（按影响面排序）：
+- `ruff check src/mkb_core` 通过；
+- `pytest tests/unit` **344 条全过**；
+- 本机 `mypy` 会因缺少 cryptography/watchdog 类型存根报错——完整版仓库同样如此，
+  属环境问题；正常环境或补齐类型存根后应通过。
 
-1. **`apps/desktop/src/app/App.tsx`**
-   - 删除 `features/{mail,lan,briefing,meetings}` 的导入与路由分支；
-   - 删除主导航里「邮件 / 局域网 / 会议纪要 / 每日简报」四项与对应角标轮询；
-   - 删除授权相关：`LicenseStatus` 状态、`loadLicense`、`hasFeature`、试用期胶囊、
-     `LicenseGate` 包裹、`MailApi` / `LanApi` / `MeetingsApi` / `BriefingApi` 类型约束；
-   - 删除 `LanChatWindow` 独立聊天窗渲染与 `?view=chat` 深链；
-   - `SettingsPage` 去掉 `petApi` / `licenseApi` / `onLicenseChange` 入参。
-2. **`apps/desktop/src/features/today/TodayPage.tsx`**：去掉邮件待办、会议待办卡片与
-   统计，改为「工作日志 + 收藏 + 最近文档 + 快捷入口」。这是唯一需要重新设计信息
-   架构的页面，建议先定稿版式再动手。
-3. **`apps/desktop/src/features/settings/SettingsPage.tsx`**：删除「授权与版本」区块、
-   试用/购买卡片、宠物设置面板。
-4. **`apps/desktop/src/features/worklog/WorkLogPage.tsx`**、`favorites/WebClipsPanel.tsx`、
-   `extract/TextExtractPage.tsx`：移除跳转邮件/会议、`license` 相关分支。
-5. **`apps/desktop/src/features/help/helpContent.ts`**：删除付费模块的帮助条目，
-   改写与本仓库功能一致的说明。
-6. **`apps/desktop/src/onboarding/OnboardingPage.tsx`**：去掉授权相关文案与状态。
-7. **`apps/desktop/src/api/client.ts` 与 `api/types.ts`**：删除以下 API 方法及其类型
-   （类型检查会给出全部引用点）：
-   `getLicense/activateLicense/clearLicense/startLicensePurchase/pollLicensePurchase`、
-   `lan*`、`listMail*`/`createMail*`/`syncMail*`/`getMail*`/`analyzeMail*`/`draftMail*`、
-   `mail*Todos*`、`briefing*`、`listMeetings/createMeeting/*MeetingAction*`、
-   `getPet*/updatePet*/petFeed/petIconUrl/upload*`。
-8. **测试**：删除 `features/{mail,lan,briefing,meetings}` 的测试、`LicenseGate.test.tsx`、
-   `PetPanel.test.tsx`；修正 `App.test.tsx`、`TodayPage.test.tsx`、`SettingsPage.test.tsx`、
-   `WorkLogPage.test.tsx` 里对应的断言。
+前端：
 
-完成标准：`pnpm typecheck`、`pnpm lint`、`pnpm test` 全绿，且 `src` 中不再出现
-`License`、`lan`、`mail`、`meeting`、`briefing`、`pet` 相关的付费实现。
+- `tsc -b` 通过；
+- `eslint .` 无报错；
+- `vitest run` **138 条全过**。
 
-## 发布前检查清单
+运行时冒烟（lite 服务 + vite dev，全新数据目录）：主导航 14 个入口全部可打开，
+今日总览无报错，设置页只剩「本地 AI / 云端模型 / 文档存储 / 划词搜索 / 右键菜单 /
+界面外观 / 本地隐私」，帮助中心搜索“邮件”返回空，AI 问答输入框固定在底部不随内容滚动。
 
-- [ ] 全历史密钥扫描（gitleaks）与个人联系方式扫描；
-- [ ] 确认 `%LOCALAPPDATA%\MKB\license-keys` 之类路径从未进入任何提交；
-- [ ] 模型权重不进仓库，下载脚本指向公开模型仓库并带校验和；
-- [ ] `README` 截图与文案与开源版功能一致（当前截图来自商业版）；
-- [ ] `LICENSE`、`NOTICE`、`CONTRIBUTING`、`SECURITY.md` 就位；
-- [ ] 在全新机器上按 README 从零跑通「导入资料 → 搜索 → 问答」；
-- [ ] GitHub 与 Gitee 仓库同时初始化，Gitee 作为镜像，两边 Issue 模板一致。
+## 后续可选事项
 
-## 双平台发布
-
-- GitHub 为主仓：Release 挂安装包与模型下载脚本，Actions 跑 lint/typecheck/pytest。
-- Gitee：从 GitHub 导入后开启镜像同步；注意实名与内容审核，仓库不要带大文件。
-- 两个仓库都要写清「免费版 / 商业版」边界，避免用户以为缺少的模块是缺陷。
+- 增加 GitHub Actions（lint + typecheck + pytest + vitest）与 Issue/PR 模板；
+- 更新 README 截图（当前没有截图，避免沿用商业版素材）；
+- 如需要开箱即用的 exe，可在 lite 仓库补一套轻量 PyInstaller 打包脚本（不含模型）。

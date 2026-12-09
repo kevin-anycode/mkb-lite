@@ -7,9 +7,7 @@ from fastapi.testclient import TestClient
 from mkb_core.api.app import ApiServices, ModelApiServices, create_app
 from mkb_core.domain.errors import ErrorCode, MkbError
 from mkb_core.domain.models import SourceDocument
-from mkb_core.service.storage import StorageService
 from mkb_core.embedding.hash import HashEmbeddingProvider
-from mkb_core.storage.credentials import MemoryCredentialVault
 from mkb_core.models.catalog import ExperienceProfile, ModelCatalog
 from mkb_core.models.hardware import HardwareReport
 from mkb_core.models.installation import InstallationState
@@ -20,6 +18,8 @@ from mkb_core.service.database import ApplicationDatabase
 from mkb_core.service.jobs import JobService
 from mkb_core.service.search import SearchService
 from mkb_core.service.sources import SourceService
+from mkb_core.service.storage import StorageService
+from mkb_core.storage.credentials import MemoryCredentialVault
 
 
 class UnusedAskService:

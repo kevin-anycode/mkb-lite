@@ -46,7 +46,7 @@ describe("ReminderPanel", () => {
     const { api, addReminder } = makeApi();
     render(<ReminderPanel api={api} />);
 
-    expect(await screen.findByText("工作日志 1 · 邮件 0 · 定时 1")).toBeInTheDocument();
+    expect(await screen.findByText("工作日志 1 · 定时 1")).toBeInTheDocument();
     expect(screen.getByText("下午开会")).toBeInTheDocument();
 
     await user.clear(screen.getByLabelText("提醒内容"));

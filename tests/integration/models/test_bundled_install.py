@@ -165,7 +165,7 @@ def test_bundle_missing_component_fails(tmp_path: Path) -> None:
 
 def test_bundle_inline_files_fill_missing_loose_files(tmp_path: Path) -> None:
     """散文件布局下，内置包缺失的 inline 文件（refs/main）由目录内容补齐。"""
-    service, models_root, activated = _service(tmp_path)
+    _, models_root, activated = _service(tmp_path)
     packages_root = _bundle(tmp_path)
 
     # 模拟新版嵌入组件：快照目录带散文件，但没有 refs/main（由 inline 补）。

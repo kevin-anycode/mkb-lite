@@ -1,9 +1,8 @@
-"""待办提醒：把今天的工作日志、邮件待办和用户自定义提醒汇总到一处。
+"""待办提醒：把今天的工作日志和用户自定义提醒汇总到一处。
 
 - 工作日志：今天状态为 planned / in_progress 的记录；
-- 邮件待办：overdue / today / next7 / waiting / needs_review 里的活跃项；
-- 自定义提醒：今天 HH:mm 的一次性提醒，到点后由宠物触发一次；
-  过点即视为完成，不再挂在待办列表（今日总览/托盘/宠物同步消失），
+- 自定义提醒：今天 HH:mm 的一次性提醒，到点后由托盘提醒一次；
+  过点即视为完成，不再挂在待办列表（今日总览与托盘同步消失），
   但记录进历史（history），供用户回查自己设过哪些提醒。
 """
 
@@ -67,7 +66,7 @@ def _local_hhmm(value: datetime | None) -> str | None:
 
 
 class ReminderService:
-    """聚合提醒 + 自定义提醒持久化（线程安全，宠物/托盘/API 共用）。"""
+    """聚合提醒 + 自定义提醒持久化（线程安全，今日总览/托盘/API 共用）。"""
 
     def __init__(
         self,
@@ -86,7 +85,7 @@ class ReminderService:
 
     def items(self, now: datetime | None = None) -> list[ReminderItem]:
         reference = now or datetime.now().astimezone()
-        # 宠物每跳一次、托盘每 1.8s 都会来取：实时调用缓 3 秒，避免重复查库。
+        # 托盘与今日总览会反复来取：实时调用缓 3 秒，避免重复查库。
         cacheable = now is None
         stamp = reference.timestamp()
         if cacheable and self._cache_items and stamp - self._cache_at < 3.0:
@@ -95,7 +94,7 @@ class ReminderService:
         items: list[ReminderItem] = []
         items.extend(self._worklog_items(today))
         items.extend(self._custom_items(today, reference.strftime("%H:%M")))
-        # 工作日志排最上面（用户要求），其次自定义定时提醒，邮件待办随后；
+        # 工作日志排最上面（用户要求），其次自定义定时提醒；
         # 同组内按时间升序，没定时间的沉底。
         kind_order = {"worklog": 0, "custom": 1, "mail": 2}
         items.sort(
@@ -214,7 +213,7 @@ class ReminderService:
         }
         # 过点即完成：建提醒时那一刻已经过了当天的 HH:mm（比如 23 点补建
         # 09:30 的站会），直接标记已提醒——绝不能在创建瞬间把「到点提醒」
-        # 补报出来（2026-11-12 实测：晚间补建白天时间的提醒，宠物立刻弹
+        # 补报出来（2026-11-12 实测：晚间补建白天时间的提醒会立刻弹
         # 粘性卡并挂到第二天）。
         if item_date == reference.date().isoformat() and normalized <= reference.strftime("%H:%M"):
             item["last_shown"] = item_date

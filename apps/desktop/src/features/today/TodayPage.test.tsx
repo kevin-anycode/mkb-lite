@@ -1,67 +1,12 @@
-import { render, screen, waitFor } from "@testing-library/react";
+import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
 
-import type { MailTodoBuckets, MailTodoItem } from "../../api/types";
 import type { TodayApi } from "./TodayPage";
 import { TodayPage } from "./TodayPage";
 
-function todo(id: string, title: string, dueAt: string | null): MailTodoItem {
-  return {
-    id,
-    account_id: "acc-1",
-    thread_key: `thread-${id}`,
-    message_id: `msg-${id}`,
-    title,
-    owner: "me",
-    due_at: dueAt,
-    priority: "high",
-    confidence: 0.9,
-    evidence_ids: [],
-    status: "CONFIRMED",
-    created_at: "2026-10-20T02:00:00Z",
-    updated_at: "2026-10-20T02:00:00Z",
-    completed_at: null,
-    reminder_at: null,
-  };
-}
-
-const buckets: MailTodoBuckets = {
-  overdue: [todo("todo-1", "确认供应商报价", "2026-10-21T10:00:00Z")],
-  today: [todo("todo-2", "回复客户邮件", "2026-10-22T10:00:00Z")],
-  next7: [],
-  waiting: [todo("todo-3", "等法务确认合同", null)],
-  needs_review: [],
-  done: [],
-};
-
 function makeApi(overrides: Partial<TodayApi> = {}): TodayApi {
   return {
-    getMailOverview: async () => ({
-      accounts: 1,
-      messages: 4,
-      pending_analysis: 2,
-      needs_review: 0,
-      overdue: 1,
-      today: 1,
-      next7: 0,
-      waiting: 1,
-    }),
-    getMailTodoBuckets: async () => buckets,
-    getBriefingToday: async () => ({
-      items: [
-        {
-          report_id: "report-1",
-          topic_id: "topic-1",
-          question: "AI 行业",
-          title: "今日 AI 简报",
-          headline: "新模型发布",
-          headline_url: "https://example.com",
-          item_count: 3,
-          overview: "摘要",
-        },
-      ],
-    }),
     getWorklogWeeklyReport: async () => ({
       week_start: "2026-10-19",
       week_end: "2026-10-25",
@@ -76,7 +21,20 @@ function makeApi(overrides: Partial<TodayApi> = {}): TodayApi {
       suggestions: [],
       model_available: true,
     }),
-    listFavorites: async () => ({ items: [], total: 0 }),
+    listFavorites: async () => ({
+      items: [
+        {
+          id: "fav-1",
+          kind: "answer",
+          target_id: "msg-1",
+          title: "合同违约金比例",
+          content: "5%",
+          snapshot: {},
+          created_at: "2026-10-22T02:00:00Z",
+        },
+      ],
+      total: 1,
+    }),
     listRecentLocalFiles: async () => [
       {
         path: "C:\\资料\\季度报告.pdf",
@@ -91,65 +49,69 @@ function makeApi(overrides: Partial<TodayApi> = {}): TodayApi {
       },
     ],
     openLocalFile: vi.fn().mockResolvedValue(undefined),
-    listMeetingActions: async () => [
-      {
-        id: "action-1",
-        meeting_id: "meeting-1",
-        title: "提交测试报告",
-        owner: "李四",
-        due_text: "明天",
-        done: false,
-        created_at: "2026-10-22T02:00:00Z",
-      },
-    ],
-    toggleMeetingAction: vi.fn().mockResolvedValue({
-      id: "action-1",
-      meeting_id: "meeting-1",
-      title: "提交测试报告",
-      owner: "李四",
-      due_text: "明天",
-      done: true,
-      created_at: "2026-10-22T02:00:00Z",
+    revealInExplorer: vi.fn().mockResolvedValue(undefined),
+    getReminders: async () => ({
+      count: 2,
+      pending_worklogs: 1,
+      items: [
+        {
+          id: "w1",
+          kind: "worklog",
+          kind_label: "工作日志",
+          title: "完成客户导入联调",
+          detail: "进行中",
+          time: "09:30",
+          view: "worklog",
+        },
+        {
+          id: "c1",
+          kind: "custom",
+          kind_label: "自定义",
+          title: "下午开会",
+          detail: "定时提醒",
+          time: "15:00",
+          view: "settings",
+        },
+      ],
     }),
-    actMailTodo: vi.fn().mockResolvedValue(todo("todo-1", "确认供应商报价", null)),
     ...overrides,
   };
 }
 
 describe("TodayPage", () => {
-  it("summarizes today's mail and meeting actions", async () => {
+  it("summarizes reminders, recent files and favorites", async () => {
     render(<TodayPage api={makeApi()} onNavigate={() => undefined} />);
 
-    expect(await screen.findByText(/今天还有 3 件事/)).toBeInTheDocument();
-    expect(screen.getByText("确认供应商报价")).toBeInTheDocument();
-    expect(screen.getByText("提交测试报告")).toBeInTheDocument();
+    expect(await screen.findByText(/今天还有 2 条提醒/)).toBeInTheDocument();
+    expect(screen.getByText("完成客户导入联调")).toBeInTheDocument();
+    expect(screen.getByText("下午开会")).toBeInTheDocument();
     expect(screen.getByText("季度报告.pdf")).toBeInTheDocument();
-    expect(screen.getByText("支付模块已评审")).toBeInTheDocument();
+    expect(screen.getByText("合同违约金比例")).toBeInTheDocument();
+    expect(screen.getByText("5 项完成 · 12.5 小时")).toBeInTheDocument();
   });
 
-  it("navigates from the hero and completes a meeting action", async () => {
+  it("navigates from the hero actions and reminder list", async () => {
     const user = userEvent.setup();
     const onNavigate = vi.fn();
-    const toggleMeetingAction = vi.fn().mockResolvedValue({
-      id: "action-1",
-      meeting_id: "meeting-1",
-      title: "提交测试报告",
-      owner: "李四",
-      due_text: "明天",
-      done: true,
-      created_at: "2026-10-22T02:00:00Z",
-    });
-    render(
-      <TodayPage
-        api={makeApi({ toggleMeetingAction })}
-        onNavigate={onNavigate}
-      />,
-    );
+    render(<TodayPage api={makeApi()} onNavigate={onNavigate} />);
 
-    await user.click(await screen.findByRole("button", { name: "看待办" }));
-    expect(onNavigate).toHaveBeenCalledWith("mail");
+    await user.click(await screen.findByRole("button", { name: "搜本机文件" }));
+    expect(onNavigate).toHaveBeenCalledWith("search");
 
-    await user.click(screen.getByRole("button", { name: "完成 提交测试报告" }));
-    await waitFor(() => expect(toggleMeetingAction).toHaveBeenCalledWith("action-1", true));
+    await user.click(screen.getByRole("button", { name: "问资料" }));
+    expect(onNavigate).toHaveBeenCalledWith("ask");
+
+    await user.click(screen.getByRole("button", { name: /下午开会/ }));
+    expect(onNavigate).toHaveBeenCalledWith("settings");
+  });
+
+  it("opens a recent file", async () => {
+    const user = userEvent.setup();
+    const openLocalFile = vi.fn().mockResolvedValue(undefined);
+    render(<TodayPage api={makeApi({ openLocalFile })} onNavigate={() => undefined} />);
+
+    const label = await screen.findByText("季度报告.pdf");
+    await user.click(label.closest("button") as HTMLElement);
+    expect(openLocalFile).toHaveBeenCalledWith("C:\\资料\\季度报告.pdf");
   });
 });
